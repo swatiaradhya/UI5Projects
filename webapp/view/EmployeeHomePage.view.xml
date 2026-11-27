@@ -1,0 +1,19 @@
+<mvc:View controllerName="com.sap.attmodule.empatt.controller.EmployeeHomePage"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:tnt="sap.tnt"
+    xmlns:core="sap.ui.core">
+    <Page id="page" showHeader="false">	
+    
+        <tnt:ToolHeader class="sapUiTinyMargin sapUiLargeMarginTop">
+            <core:Icon
+                icon="sap-icon://employee"/>
+            <Title text="Prоduct Name" wrapping="false">
+                <layoutData>
+                    <OverflowToolbarLayoutData priority="Disappear"/>
+                </layoutData>
+            </Title>
+                
+        </tnt:ToolHeader>
+    </Page>
+</mvc:View>

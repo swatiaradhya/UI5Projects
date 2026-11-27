@@ -1,6 +1,38 @@
 <mvc:View controllerName="com.sap.attmodule.empatt.controller.Employee"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
-    <Page id="page" title="{i18n>title}">
+    xmlns="sap.m"
+    xmlns:custom="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+    <Page id="page" title="{i18n>title}" enableScrolling="false">
+
+    	<SplitContainer
+            id="SplitCont"
+            initialDetail="empDetail"
+            initialMaster="empMaster">
+
+             <masterPages>
+               	<Page
+                    id="empMaster"
+                    title="Employee Menu"
+                    backgroundDesign= "List">
+                    <List itemPress=".onListItemPress">
+                        <StandardListItem title="Home" icon="sap-icon://home" custom:to="employeeHomeView" type="Active"/>
+                        <StandardListItem title="My Attendence" icon="sap-icon://calendar" custom:to="employeeHomeView" type="Active"/>
+                        <StandardListItem title="Apply Correction" icon="sap-icon://edit" custom:to="employeeHomeView" type="Active"/>
+                        <StandardListItem title="My Requests" icon="sap-icon://note" custom:to="employeeHomeView" type="Active"/>
+                        <StandardListItem title="My Profile" icon="sap-icon://employee" custom:to="employeeHomeView" type="Active"/>
+                    </List>
+                </Page>
+            </masterPages>
+            
+            <detailPages >
+            <Page id="empDetail">
+                <mvc:XMLView id="employeeHomeView" viewName="com.sap.attmodule.empatt.view.EmployeeHomePage" />
+            <!--<mvc:XMLView id="shiftView" viewName="your.namespace.view.ShiftMaster" /> -->
+            </Page>
+            </detailPages>
+           
+        </SplitContainer>
+
+
     </Page>
 </mvc:View>
