@@ -1,0 +1,44 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    
+    <Dialog
+        id="PunchDialog"
+        title="{DBdataModel>/buttonText}"
+        contentWidth="420px"
+        afterOpen=".onDialogAfterOpen"
+        beforeClose=".onDialogBeforeClose">
+        <content>
+            <VBox class="sapUiSmallMargin" alignItems="Center">
+                <!-- Live Camera Feed & Snapshot Preview -->
+                <core:HTML id="cameraContainer" content='&lt;div style="width:100%; text-align:center;"&gt;&lt;video id="webcamVideo" width="360" height="270" autoplay playsinline style="border-radius:8px; background:#000;"&gt;&lt;/video&gt;&lt;canvas id="webcamCanvas" width="360" height="270" style="display:none; border-radius:8px;"&gt;&lt;/canvas&gt;&lt;/div&gt;'/>
+
+                <Button
+                    id="btnCapture"
+                    text="{DBdataModel>/captureBtnText}"
+                    icon="sap-icon://camera"
+                    press=".onCapturePhoto"
+                    class="sapUiSmallMarginTop"/>
+
+                <!-- GPS Location Status -->
+                <HBox alignItems="Center" class="sapUiMediumMarginTop" width="100%">
+                    <core:Icon src="sap-icon://map-2" size="1.5rem" color="#0a6ed1" class="sapUiSmallMarginEnd"/>
+                    <VBox>
+                        <Label text="Current GPS Location" design="Bold"/>
+                        <Text text="{DBdataModel>/locationText}"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </content>
+        <beginButton>
+            <Button
+                text="Confirm &amp; Submit"
+                type="Emphasized"
+                enabled="{DBdataModel>/canSubmit}"
+                press=".onSubmitPunch"/>
+        </beginButton>
+        <endButton>
+            <Button text="Cancel" press=".onCloseDialog"/>
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

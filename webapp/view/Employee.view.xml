@@ -2,11 +2,11 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
     xmlns:custom="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
-    <Page id="page" title="{i18n>title}" enableScrolling="false">
+    <Page id="empPage" title="{i18n>title}" enableScrolling="false" >
 
     	<SplitContainer
             id="SplitCont"
-            initialDetail="empDetail"
+            initialDetail="employeeHomeView"
             initialMaster="empMaster">
 
              <masterPages>
@@ -25,10 +25,10 @@
             </masterPages>
             
             <detailPages >
-            <Page id="empDetail">
+            
                 <mvc:XMLView id="employeeHomeView" viewName="com.sap.attmodule.empatt.view.EmployeeHomePage" />
             <!--<mvc:XMLView id="shiftView" viewName="your.namespace.view.ShiftMaster" /> -->
-            </Page>
+            
             </detailPages>
            
         </SplitContainer>

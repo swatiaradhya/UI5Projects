@@ -1,1 +1,16 @@
 /* Enter your custom styles here */
+.WelcomeBanner {
+    background: linear-gradient(135deg, #dceafc 0%, #bfd9fa 100%);
+    padding: 1.25rem 1.5rem;
+    border-radius: 0.75rem;
+}
+.WelcomeTitle {
+    color: #0b2d5b !important;
+    font-weight: 700 !important;
+}
+.hSection {
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    box-shadow: 0 2px 8px rgba(11, 45, 91, 0.06);
+}
