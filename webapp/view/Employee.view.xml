@@ -16,7 +16,7 @@
                     backgroundDesign= "List">
                     <List itemPress=".onListItemPress">
                         <StandardListItem title="Home" icon="sap-icon://home" custom:to="employeeHomeView" type="Active"/>
-                        <StandardListItem title="My Attendence" icon="sap-icon://calendar" custom:to="employeeHomeView" type="Active"/>
+                        <StandardListItem title="My Attendence" icon="sap-icon://calendar" custom:to="employeeAttendanceView" type="Active"/>
                         <StandardListItem title="Apply Correction" icon="sap-icon://edit" custom:to="employeeHomeView" type="Active"/>
                         <StandardListItem title="My Requests" icon="sap-icon://note" custom:to="employeeHomeView" type="Active"/>
                         <StandardListItem title="My Profile" icon="sap-icon://employee" custom:to="employeeHomeView" type="Active"/>
@@ -27,7 +27,7 @@
             <detailPages >
             
                 <mvc:XMLView id="employeeHomeView" viewName="com.sap.attmodule.empatt.view.EmployeeHomePage" />
-            <!--<mvc:XMLView id="shiftView" viewName="your.namespace.view.ShiftMaster" /> -->
+                <mvc:XMLView id="employeeAttendanceView" viewName="com.sap.attmodule.empatt.view.EmployeeAttPage" /> 
             
             </detailPages>
            

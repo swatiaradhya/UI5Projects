@@ -1,8 +1,11 @@
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
+    "sap/ui/core/mvc/CommonFunctions",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/Fragment",
-], (Controller,JSONModel,Fragment) => {
+    "sap/ui/core/format/DateFormat",
+    "sap/m/MessageBox"
+], (Controller,JSONModel,Fragment,DateFormat,MessageBox) => {
     "use strict";
 
     return Controller.extend("com.sap.attmodule.empatt.controller.EmployeeHomePage", {
@@ -36,19 +39,63 @@ sap.ui.define([
             this.getView().setModel( new JSONModel(oDBdata),"DBdataModel");
             this._oMediaStream = null;
             this._loadEmpDataFromDB();
+
+            var oToday = new Date();
+            this.loadMonthAttendance(oToday.getFullYear(), oToday.getMonth() + 1);
+
             
+        },
+
+        // calculating attendance summary for onemonth
+        loadMonthAttendance: function (iYear, iMonth) {
+            var oModel = this.getView().getModel("DBdataModel");
+            //var sEmployeeId = oModel.getProperty("/employeeId");
+
+            // 1. Calculate first day (00:00:00) and last day (23:59:59) of the month
+            // Note: JavaScript Date months are 0-indexed (0 = Jan, 10 = Nov)
+            var oStartDate = new Date(iYear, iMonth - 1, 1, 0, 0, 0);
+            var oEndDate = new Date(iYear, iMonth, 0, 23, 59, 59, 999);
+            console.log("oStartDate",oStartDate);
+            console.log("oEndDate",oEndDate);
+
+           // var sStartIso = oStartDate.toISOString();
+           // var sEndIso = oEndDate.toISOString();
+            var sFilter = "PunchDateTime ge " + oStartDate + " " +
+                        "and PunchDateTime le " + oEndDate;
+            console.log("sFilter",sFilter);
+
+            var oDbConfig = this.DBdetails("RawAttendance?$sFilter="+encodeURIComponent(sFilter))
+
+            jQuery.ajax({
+               
+                url: oDbConfig.url,
+                headers: oDbConfig.headers,
+                
+                type: "GET",
+                contentType: "application/json",
+                success: function (oResponse) {
+                    var aMonthlyPunches = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
+                    console.log("Monthly Attendance Records:", aMonthlyPunches);
+                   
+                          
+                    //this._calculateAttendanceSummary(aMonthlyPunches);
+                }.bind(this),
+                error: function (oError) {
+                    console.error("Failed to load monthly attendance:", oError.responseText);
+                }
+            });
         },
 
         // getting DB values using GET AJAX call
         _loadEmpDataFromDB:function(){
         
+            var oModel = this.getView().getModel("DBdataModel");
+            var oDbConfig = this.DBdetails("RawAttendance");
             // 2. Executing the GET AJAX call
             jQuery.ajax({
-                url: "  https://rest.kalpavrikshatechnologies.com/RawAttendance ",
-                headers:{
-                    name:"$2a$12$LC.eHGIEwcbEWhpi9gEA.umh8Psgnlva2aGfFlZLuMtPFjrMDwSui",
-                    password:"$2a$12$By8zKifvRcfxTbabZJ5ssOsheOLdAxA2p6/pdaNvv1xy1aHucPm0u"
-                    },
+
+                url: oDbConfig.url,
+                headers: oDbConfig.headers,
                 type: "GET",
                 contentType: "application/json",
                 dataType: "json",
@@ -76,8 +123,55 @@ sap.ui.define([
 
                         var dateFromDB = oItem.AttendanceDate.split("T")[0];
                         console.log("dateFromDB",dateFromDB);
-                        return dateFromDB === todayDate;
+                        return dateFromDB === todayDate;   
                     });
+
+                    // checking todays punches
+                     if (aTodayPunches.length === 0) {
+                        return; // Keeping the default "Not Checked In"
+                    }
+
+                    
+                    // Find Check In ("IN") and Check Out ("OUT") records
+                    var oInPunch = aTodayPunches.find(function (p) { 
+                        console.log("oInPunch p.PunchType",p.PunchType);
+                        return p.PunchType === "Check In"; 
+                    }) || aTodayPunches[aTodayPunches.length - 1];
+                    var oOutPunch = aTodayPunches.find(function (p) {
+                        console.log("oOutPunch p.PunchType",p.PunchType);
+                        return p.PunchType === "Check Out"; 
+                    });
+                    console.log("oInPunch",oInPunch);
+                    console.log("oOutPunch",oOutPunch);
+
+                    //var timeFromDB = oInPunch.PunchDateTime.split("T")[1].split(".")[0]; 
+                    var oDate = new Date(oInPunch.PunchDateTime);
+                    console.log("oDate",oDate);
+                    var dFormat = DateFormat.getTimeInstance({ pattern: "hh:mm a" });
+                    //console.log("dFormat",dFormat);
+                    var sLocalTime12 = dFormat.format(oDate,true);
+                    console.log("sLocalTime12",sLocalTime12);
+
+                        
+                    
+                    if (oInPunch) {
+                        console.log("inside oInPunch timeFromDB",oDate);
+                        oModel.setProperty("/CurrentStatus", "Checked In");
+                        oModel.setProperty("/checkInTime",sLocalTime12);
+                        oModel.setProperty("/buttonText", "Check Out");
+                        oModel.setProperty("/badgeText", "Active");
+                    }
+
+                    if (oOutPunch) {
+                        console.log("inside oOutPunch timeFromDB",sLocalTime12);
+                        oModel.setProperty("/CurrentStatus", "Checked Out");
+                        oModel.setProperty("/checkOutTime", sLocalTime12);
+                        oModel.setProperty("/buttonText", "Completed");
+                        oModel.setProperty("/badgeText", "Submitted");
+                    }
+
+                    oModel.refresh(true);
+
 
                 }.bind(this),
                 error: function (oError) {
@@ -230,14 +324,12 @@ sap.ui.define([
                 "FaceVerified": oModel.setProperty("/canSubmit")
             };
             console.log("payload",payload);
+            var oDbConfig = this.DBdetails("RawAttendance");
 
             // 2. Executing the POST AJAX call
             jQuery.ajax({
-                url: "  https://rest.kalpavrikshatechnologies.com/RawAttendance ",
-                headers:{
-                    name:"$2a$12$LC.eHGIEwcbEWhpi9gEA.umh8Psgnlva2aGfFlZLuMtPFjrMDwSui",
-                    password:"$2a$12$By8zKifvRcfxTbabZJ5ssOsheOLdAxA2p6/pdaNvv1xy1aHucPm0u"
-                    },
+                url: oDbConfig.url,
+                headers: oDbConfig.headers,
                 type: "POST",
                 contentType: "application/json",
                 dataType: "json",
@@ -246,7 +338,8 @@ sap.ui.define([
                 success: function (oResponse) {
                     sap.m.MessageToast.show("Saved Punch Details successfully!");
                     // updating the DBdataModel with the saved status
-                    this.updateUIafterPunch(sTime,);
+                    //this.updateUIafterPunch(sTime,);
+                    this._loadEmpDataFromDB();
                     this.onCloseDialog();
                 }.bind(this),
                 error: function (oError) {

@@ -1,7 +1,7 @@
 /* Enter your custom styles here */
 .WelcomeBanner {
     background: linear-gradient(135deg, #dceafc 0%, #bfd9fa 100%);
-    padding: 1.25rem 1.5rem;
+    padding: 1rem 1rem;
     border-radius: 0.75rem;
 }
 .WelcomeTitle {

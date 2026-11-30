@@ -1,0 +1,116 @@
+<mvc:View
+    controllerName="com.sap.attmodule.empatt.controller.EmployeeAttPage"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:u="sap.ui.unified"
+    xmlns:core="sap.ui.core">
+
+    <Page id="timesheetPage" showHeader="false">
+        <!-- <customHeader>
+            <Bar class="customDarkBlueHeader">
+                <contentLeft>
+                    <Button icon="sap-icon://home" type="Transparent" press=".onNavHome"/>
+                    <Title text="Timesheet Details" level="H5"/>
+                </contentLeft>
+                <contentRight>
+                    <Button icon="sap-icon://bell" type="Transparent">
+                        <customData>
+                            <BadgeCustomData key="badge" value="13" visible="true"/>
+                        </customData>
+                    </Button>
+                    <Button icon="sap-icon://sys-help" type="Transparent"/>
+                    <Button icon="sap-icon://log" type="Transparent" press=".onLogout"/>
+                </contentRight>
+            </Bar>
+        </customHeader> -->
+
+        <content>
+            <!-- Weekly Calendar Strip -->
+            <u:CalendarDateInterval
+                id="weeklyCalendar"
+                days="7"
+                select=".onDateSelect"
+                width="100%"/>
+
+            <!-- Filter Bar -->
+            <HBox alignItems="End" justifyContent="SpaceBetween" class="sapUiSmallMargin customFilterBox">
+                <HBox>
+                    <VBox class="sapUiSmallMarginEnd">
+                        <Label text="Month:"/>
+                        <Select id="monthSelect" width="220px" items="{viewModel>/months}">
+                            <core:Item key="{viewModel>key}" text="{viewModel>text}"/>
+                        </Select>
+                    </VBox>
+                    <VBox>
+                        <Label text="Year:"/>
+                        <DatePicker id="yearPicker" displayFormat="yyyy" valueFormat="yyyy" width="220px"/>
+                    </VBox>
+                </HBox>
+                <HBox>
+                    <Button text="Go" type="Emphasized" press=".onSearch" class="sapUiTinyMarginEnd"/>
+                    <Button text="Clear" type="Transparent" press=".onClear"/>
+                </HBox>
+            </HBox>
+
+            <!-- Info Banner -->
+            <MessageStrip
+                text="Please select records with the status of 'Saved' to proceed with submission or deletion"
+                type="Information"
+                showIcon="true"
+                class="sapUiSmallMarginBeginEnd"/>
+
+            <!-- Timesheet Data Table -->
+            <Table
+                id="timesheetTable"
+                mode="MultiSelect"
+                selectionChange=".onSelectionChange"
+                noDataText="No Data"
+                items="{timesheetModel>/records}"
+                class="sapUiSmallMargin">
+                <headerToolbar>
+                    <OverflowToolbar>
+                        <Title text="Timesheet Details" level="H4"/>
+                        <ToolbarSpacer/>
+                        <Button text="Fill Timesheet" type="Transparent" press=".onOpenFillDialog"/>
+                        <Button text="Download Template" type="Transparent" press=".onDownloadTemplate"/>
+                        <Button text="Upload Timesheet" type="Transparent" press=".onOpenUploadDialog"/>
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                    <Column><Text text="Assignment Name"/></Column>
+                    <Column><Text text="Date"/></Column>
+                    <Column><Text text="Day"/></Column>
+                    <Column><Text text="Hours Worked"/></Column>
+                    <Column><Text text="Manager"/></Column>
+                    <Column><Text text="Status"/></Column>
+                    <Column><Text text="Comments"/></Column>
+                </columns>
+                <items>
+                    <ColumnListItem>
+                        <cells>
+                            <Text text="{timesheetModel>AssignmentName}"/>
+                            <Text text="{timesheetModel>Date}"/>
+                            <Text text="{timesheetModel>Day}"/>
+                            <Text text="{timesheetModel>HoursWorked}"/>
+                            <Text text="{timesheetModel>Manager}"/>
+                            <ObjectStatus
+                                text="{timesheetModel>Status}"
+                                state="{= ${timesheetModel>Status} === 'Approved' ? 'Success' : 'Warning' }"/>
+                            <Text text="{timesheetModel>Comments}"/>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </content>
+
+        <!-- <footer>
+            <OverflowToolbar>
+                <Text text="Developed by Kalpavriksha Technologies" class="sapUiSmallMarginBegin"/>
+                <ToolbarSpacer/>
+                <Button text="Download Timesheet" type="Transparent" press=".onDownloadData"/>
+                <Button text="Submit" type="Emphasized" enabled="{viewModel>/canSubmitOrDelete}" press=".onSubmitRecords"/>
+                <Button text="Delete" type="Reject" enabled="{viewModel>/canSubmitOrDelete}" press=".onDeleteRecords"/>
+            </OverflowToolbar>
+        </footer> -->
+    </Page>
+</mvc:View>
