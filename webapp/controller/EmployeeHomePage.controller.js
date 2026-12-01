@@ -1,18 +1,18 @@
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
-    "sap/ui/core/mvc/CommonFunctions",
+    "com/sap/attmodule/empatt/controller/CommonFunctions.controller",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/Fragment",
     "sap/ui/core/format/DateFormat",
     "sap/m/MessageBox"
-], (Controller,JSONModel,Fragment,DateFormat,MessageBox) => {
+], (Controller,CommonFunctions,JSONModel,Fragment,DateFormat,MessageBox) => {
     "use strict";
 
     return Controller.extend("com.sap.attmodule.empatt.controller.EmployeeHomePage", {
         onInit() {
     
             var oDBdata = {
-                "AttendanceID": "", 
+                "AttendanceID": "4a4d3332-7c56-43d3-a684-3ec0b5957fde", 
                 "EmployeeID": "", 
                 "AttendanceDate": "", 
                 "PunchDateTime": "", 
@@ -26,6 +26,7 @@ sap.ui.define([
                 "FaceVerified": false,
 
                 "CurrentStatus" : "Not Checked In",
+                punchCheckIndateTime:"",
                 checkInTime: "--:--",
                 checkOutTime: "--:--",
                 buttonText: "Check In",
@@ -64,13 +65,12 @@ sap.ui.define([
                         "and PunchDateTime le " + oEndDate;
             console.log("sFilter",sFilter);
 
-            var oDbConfig = this.DBdetails("RawAttendance?$sFilter="+encodeURIComponent(sFilter))
+            var oDbConfig = CommonFunctions.DBdetails("DailyAttendance?$sFilter="+encodeURIComponent(sFilter))
 
             jQuery.ajax({
                
                 url: oDbConfig.url,
                 headers: oDbConfig.headers,
-                
                 type: "GET",
                 contentType: "application/json",
                 success: function (oResponse) {
@@ -90,7 +90,7 @@ sap.ui.define([
         _loadEmpDataFromDB:function(){
         
             var oModel = this.getView().getModel("DBdataModel");
-            var oDbConfig = this.DBdetails("RawAttendance");
+            var oDbConfig = CommonFunctions.DBdetails("RawAttendance");
             // 2. Executing the GET AJAX call
             jQuery.ajax({
 
@@ -106,7 +106,7 @@ sap.ui.define([
                     console.log("aAllPunches",aAllPunches);
 
                     var oNow = new Date(); //"2026-11-18"
-                    var todayDate = String(oNow.getFullYear())+"-"+String(oNow.getMonth()+1)+"-"+String(oNow.getDate());
+                    var todayDate = String(oNow.getFullYear())+"-"+String(oNow.getMonth()+1).padStart(2, "0")+"-"+String(oNow.getDate()).padStart(2, "0");
                     console.log("todayDate",todayDate);
                     //"2026-11-17 09:00:00"
                     //var sTime = String(oNow.getHours())+":"+String(oNow.getMinutes())+":"+String(oNow.getSeconds());
@@ -125,6 +125,8 @@ sap.ui.define([
                         console.log("dateFromDB",dateFromDB);
                         return dateFromDB === todayDate;   
                     });
+
+                    console.log("aTodayPunches.length",aTodayPunches.length);
 
                     // checking todays punches
                      if (aTodayPunches.length === 0) {
@@ -152,11 +154,15 @@ sap.ui.define([
                     var sLocalTime12 = dFormat.format(oDate,true);
                     console.log("sLocalTime12",sLocalTime12);
 
-                        
+                    //converting dateTime into DB accepting values
+                    console.log("oInPunch.PunchDateTime",oInPunch.PunchDateTime);
+                    var timeFromDB = oInPunch.PunchDateTime.slice(0, 19).replace("T", " ");
+                    console.log("timeFromDB",timeFromDB);
                     
                     if (oInPunch) {
                         console.log("inside oInPunch timeFromDB",oDate);
                         oModel.setProperty("/CurrentStatus", "Checked In");
+                        oModel.setProperty("/punchCheckIndateTime",timeFromDB);
                         oModel.setProperty("/checkInTime",sLocalTime12);
                         oModel.setProperty("/buttonText", "Check Out");
                         oModel.setProperty("/badgeText", "Active");
@@ -302,14 +308,15 @@ sap.ui.define([
             var oModel = this.getView().getModel("DBdataModel");
 
             var oNow = new Date(); //"2026-11-18"
-            var sDate = String(oNow.getFullYear())+"-"+String(oNow.getMonth()+1)+"-"+String(oNow.getDate());
-            console.log("sDate",sDate);
+            var sDate = String(oNow.getFullYear())+"-"+String(oNow.getMonth()+1).padStart(2, "0")+"-"+String(oNow.getDate()).padStart(2, "0");
+            console.log("onSubmitPunch sDate",sDate);
             //"2026-11-17 09:00:00"
             var sTime = String(oNow.getHours())+":"+String(oNow.getMinutes())+":"+String(oNow.getSeconds());
-            console.log("sTime",sTime);
+            console.log("onSubmitPunch sTime",sTime);
             var dateTime = sDate +" "+ sTime
+            console.log("onSubmitPunch dateTime",dateTime);
 
-            var payload = {
+            var checkInPayload = {
                 "AttendanceID": "ATT001", 
                 "EmployeeID": "EMP001", 
                 "AttendanceDate": sDate, 
@@ -323,8 +330,29 @@ sap.ui.define([
                 "VerificationStatus": "Verified", 
                 "FaceVerified": oModel.setProperty("/canSubmit")
             };
-            console.log("payload",payload);
-            var oDbConfig = this.DBdetails("RawAttendance");
+
+            var checkOutPayload = {
+                    "DailyID": "", 
+                    "CustomerID": "CUS00000001", 
+                    "EmployeeID": "EMP0002", 
+                    "Date": sDate, 
+                    "ShiftID": "SHIFT002",
+                    "PunchIn": oModel.getProperty("/punchCheckIndateTime"), 
+                    "PunchOut": dateTime, 
+                    "TotalBreak": 30 
+            }
+           
+            var punchType = oModel.getProperty("/buttonText")
+            if( punchType == "Check In"){
+                var payload = checkInPayload;
+                var oDbConfig = CommonFunctions.DBdetails("RawAttendance");
+            }
+            if(punchType == "Check Out"){
+                var payload = checkOutPayload;
+                var oDbConfig = CommonFunctions.DBdetails("DailyAttendance");
+            }
+            console.log("punchType",punchType);
+           
 
             // 2. Executing the POST AJAX call
             jQuery.ajax({
@@ -334,9 +362,15 @@ sap.ui.define([
                 contentType: "application/json",
                 dataType: "json",
                  
+               
                 data: JSON.stringify({data:payload}),
                 success: function (oResponse) {
                     sap.m.MessageToast.show("Saved Punch Details successfully!");
+
+                    // if PunchType == "Check Out" then send daily attendence to the DB
+                   // if(PunchType == "Check Out"){
+                        //this.sendDailyAtt();
+                    //}
                     // updating the DBdataModel with the saved status
                     //this.updateUIafterPunch(sTime,);
                     this._loadEmpDataFromDB();
@@ -348,6 +382,11 @@ sap.ui.define([
                 }.bind(this)
             });
         },
+
+        // sending daily attendence to the DB
+        //sendDailyAtt:function(){
+
+        //},
 
         updateUIafterPunch:function(time){
             var oModel = this.getView().getModel("DBdataModel");

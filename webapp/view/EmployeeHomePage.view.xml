@@ -5,7 +5,7 @@
     xmlns:core="sap.ui.core"
     xmlns:unified="sap.ui.unified"
     displayBlock="true">
-    <Page id="page" enableScrolling="true"  showHeader="false">	
+    <Page id="page" enableScrolling="true" showHeader="false">	
     <content>
         <VBox height="100%" >
             <VBox class="sapUiSmallMargin">
