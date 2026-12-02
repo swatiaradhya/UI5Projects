@@ -1,13 +1,18 @@
 /* Enter your custom styles here */
 
-.TopHeader .sapMIBar {
+/* Style ONLY the direct <header> of empPage (does not inherit to inner pages) */
+.TopHeader > header,
+.TopHeader > header > .sapMBar
+{
     background-color: #0b2d5b !important;
     background: #0b2d5b !important;
-    border-bottom: none !important;
+   
 }
-/* White Title Text inside the Page Header */
-.TopHeader .sapMPageHeader .sapMTitle,
-.TopHeader .sapMIBar .sapMTitle {
+
+/* White title text & icons ONLY inside empPage's header */
+.TopHeader > header .sapMTitle,
+.TopHeader > header .sapMBtnIcon,
+.TopHeader > header .sapUiIcon {
     color: #ffffff !important;
 }
 

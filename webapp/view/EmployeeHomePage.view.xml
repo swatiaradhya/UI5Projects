@@ -5,7 +5,7 @@
     xmlns:core="sap.ui.core"
     xmlns:unified="sap.ui.unified"
     displayBlock="true">
-    <Page id="page" enableScrolling="true" showHeader="false">	
+    <Page id="page" enableScrolling="true"  showHeader="false">	
     <content>
         <VBox height="100%" >
             <VBox class="sapUiSmallMargin">
@@ -64,7 +64,7 @@
 
                         <!-- Right Section: Check In CTA + Note -->
                         <VBox alignItems="End" width="16rem">
-                            <Button text="{DBdataModel>/buttonText}" width="15rem" icon="sap-icon://map" type="Emphasized" press=".onTogglePress" />
+                            <Button text="{DBdataModel>/buttonText}" class="punchBtn" width="15rem" icon="sap-icon://map" press=".onTogglePress" type="Emphasized" />
                             <Text text="Location and selfie verification as per your attendance policy." class="hrmsPolicyNote sapUiTinyMarginTop" />
                         </VBox>
                     </HBox>
@@ -85,7 +85,7 @@
                         <HBox justifyContent="SpaceAround" class="sapUiSmallMarginTopBottom">
                             <VBox alignItems="Center" class="summaryBox">
                                 <core:Icon src="sap-icon://accept" size="2rem" color="#2b7c2b"/>
-                                <Title text="{attendance>/presentDays}" level="H2" class="sapUiTinyMarginTop"/>
+                                <Title text="{DBdataModel>/presentDays}" level="H2" class="sapUiTinyMarginTop"/>
                                 <Label text="Present"/>
                             </VBox>
                             <VBox alignItems="Center" class="summaryBox">
@@ -95,12 +95,12 @@
                             </VBox>
                             <VBox alignItems="Center" class="summaryBox">
                                 <core:Icon src="sap-icon://lateness" size="2rem" color="#e76500"/>
-                                <Title text="1" level="H2" class="sapUiTinyMarginTop"/>
+                                <Title text="{DBdataModel>/halfDays}" level="H2" class="sapUiTinyMarginTop"/>
                                 <Label text="Half Day"/>
                             </VBox>
                             <VBox alignItems="Center" class="summaryBox">
                                 <core:Icon src="sap-icon://time-entry-request" size="2rem" color="#0a6ed1"/>
-                                <Title text="152 h" level="H2" class="sapUiTinyMarginTop"/>
+                                <Title text="{DBdataModel/totalHours}" level="H2" class="sapUiTinyMarginTop"/>
                                 <Label text="Total Hours"/>
                             </VBox>
                         </HBox>
@@ -116,7 +116,7 @@
                         </OverflowToolbar>
                     </headerToolbar>
                     <content>
-                        <unified:Calendar id="attendanceCalendar" width="100%"/>
+                        <unified:Calendar id="attendanceCalendar" width="100%" months="1"/>
                     </content>
                 </Panel>
 

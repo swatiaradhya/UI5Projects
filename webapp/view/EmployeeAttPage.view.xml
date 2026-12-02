@@ -29,6 +29,8 @@
             <u:CalendarDateInterval
                 id="weeklyCalendar"
                 days="7"
+                singleSelection="true"
+                intervalSelection="false"
                 select=".onDateSelect"
                 width="100%"/>
 
@@ -63,9 +65,7 @@
             <Table
                 id="timesheetTable"
                 mode="MultiSelect"
-                selectionChange=".onSelectionChange"
                 noDataText="No Data"
-                items="{timesheetModel>/records}"
                 class="sapUiSmallMargin">
                 <headerToolbar>
                     <OverflowToolbar>
@@ -77,26 +77,26 @@
                     </OverflowToolbar>
                 </headerToolbar>
                 <columns>
-                    <Column><Text text="Assignment Name"/></Column>
+                    
                     <Column><Text text="Date"/></Column>
-                    <Column><Text text="Day"/></Column>
+                    <Column><Text text="Check in Time"/></Column>
+                    <Column><Text text="Check Out Time"/></Column>
                     <Column><Text text="Hours Worked"/></Column>
-                    <Column><Text text="Manager"/></Column>
-                    <Column><Text text="Status"/></Column>
-                    <Column><Text text="Comments"/></Column>
+                    <Column><Text text="Attendance Status"/></Column>
+                    
                 </columns>
                 <items>
-                    <ColumnListItem>
+                    <ColumnListItem visible="{= !!${timesheetModel>/Date} }">
                         <cells>
-                            <Text text="{timesheetModel>AssignmentName}"/>
-                            <Text text="{timesheetModel>Date}"/>
-                            <Text text="{timesheetModel>Day}"/>
-                            <Text text="{timesheetModel>HoursWorked}"/>
-                            <Text text="{timesheetModel>Manager}"/>
+                            <Text text="{timesheetModel>/Date}"/>
+                            <Text text="{timesheetModel>/CheckIntime}"/>
+                            <Text text="{timesheetModel>/CheckOutTime}"/>
+                            <Text text="{timesheetModel>/HoursWorked}"/>
+                            
                             <ObjectStatus
-                                text="{timesheetModel>Status}"
-                                state="{= ${timesheetModel>Status} === 'Approved' ? 'Success' : 'Warning' }"/>
-                            <Text text="{timesheetModel>Comments}"/>
+                                text="{timesheetModel>/Status}"
+                                state="{= ${timesheetModel>/Status} === 'Present' ? 'Success' : 'Warning' }"/>
+                            
                         </cells>
                     </ColumnListItem>
                 </items>
