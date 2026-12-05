@@ -88,18 +88,15 @@ sap.ui.define([
 
             // 1. Calculate first day (00:00:00) and last day (23:59:59) of the month
             // Note: JavaScript Date months are 0-indexed (0 = Jan, 10 = Nov)
-            var oStartDate = new Date(iYear, iMonth - 1, 1, 0, 0, 0);
-            var oEndDate = new Date(iYear, iMonth, 0, 23, 59, 59, 999);
+            var oStartDate =  new Date(Date.UTC(iYear, iMonth - 1, 1, 0, 0, 0, 0));
+            var oEndDate = new Date(Date.UTC(iYear, iMonth, 0, 23, 59, 59, 999));
             console.log("oStartDate",oStartDate);
             console.log("oEndDate",oEndDate);
 
-           // var sStartIso = oStartDate.toISOString();
-           // var sEndIso = oEndDate.toISOString();
-            var sFilter = "PunchDateTime ge " + oStartDate + " " +
-                        "and PunchDateTime le " + oEndDate;
-            console.log("sFilter",sFilter);
+            var sStart = oStartDate.toISOString(); // "2026-12-01T00:00:00.000Z"
+            var sEnd = oEndDate.toISOString();     // "2026-12-31T23:59:59.999Z"
 
-            var oDbConfig = CommonFunctions.DBdetails("DailyAttendance?$sFilter="+encodeURIComponent(sFilter))
+            var oDbConfig = CommonFunctions.DBdetails("DailyAttendance");
 
             jQuery.ajax({
                
@@ -111,8 +108,14 @@ sap.ui.define([
                     var aMonthlyPunches = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
                     console.log("Monthly Attendance Records:", aMonthlyPunches);
                    
+                     // Filter records matching the selected month
+                    var aFilteredRows = aMonthlyPunches.filter(function (oRow) {
+                        return oRow.Date && oRow.Date >= sStart && oRow.Date <= sEnd;
+                    });
+
+                    console.log("Filtered Monthly Rows:", aFilteredRows);
                     var aHolidays = ["2026-12-25"];      
-                    this._calculateAttendanceSummary(iYear, iMonth,aMonthlyPunches,aHolidays);
+                    this._calculateAttendanceSummary(iYear, iMonth,aFilteredRows,aHolidays);
 
                 }.bind(this),
                 error: function (oError) {
@@ -141,18 +144,13 @@ sap.ui.define([
 
                     var oToday = new Date();
                     this.loadMonthAttendance(oToday.getFullYear(), oToday.getMonth() + 1);
-
-                    
+                   
                     var aAllPunches = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
                     console.log("aAllPunches",aAllPunches);
 
                     var oNow = new Date(); //"2026-11-18"
                     var todayDate = String(oNow.getFullYear())+"-"+String(oNow.getMonth()+1).padStart(2, "0")+"-"+String(oNow.getDate()).padStart(2, "0");
                     console.log("todayDate",todayDate);
-                    //"2026-11-17 09:00:00"
-                    //var sTime = String(oNow.getHours())+":"+String(oNow.getMinutes())+":"+String(oNow.getSeconds());
-                    //console.log("sTime",sTime);
-                    //var dateTime = sDate +" "+ sTime
 
                     // Filter only todays punches
                     var aTodayPunches = aAllPunches.filter(function (oItem) {
@@ -249,14 +247,18 @@ sap.ui.define([
 
             var oAttendedDatesMap = {};
             monthlyRows.forEach(function (oRows){ 
+                var splitDate = (oRows.Date).split("T")[0];
+                console.log("splitDate",splitDate);
+                console.log("oRows.PunchIn",oRows.PunchIn,oRows.PunchOut);
                 if((oRows.PunchIn) && (oRows.PunchOut)){
-                    var oin = new Date(oRows.PunchIn);
+                    var oin = new Date(splitDate+"T"+oRows.PunchIn);
+                    console.log("monthlyRows oin",oin);
                     var sDateKey = oin.getFullYear() + "-" +
                     String(oin.getMonth() + 1).padStart(2, "0") + "-" +
                     String(oin.getDate()).padStart(2, "0");
 
 
-                    var oOut = new Date(oRows.PunchOut);
+                    var oOut = new Date(splitDate+"T"+oRows.PunchOut);
                     console.log("_calculateAttendanceSummary oin",oin);
                     console.log("_calculateAttendanceSummary oOut",oOut);
 
@@ -277,10 +279,13 @@ sap.ui.define([
                         }
 
                     }else if (workedHours >= 4 && workedHours < 8){
+                        console.log("inside half day workedHours",workedHours);
                         halfDays++;
                         oAttendedDatesMap[sDateKey] = "HalfDay";
 
                           if (oCalendar) {
+                            console.log("inside half day oin",oin);
+ 
                             oCalendar.addSpecialDate(new DateTypeRange({
                                 startDate: oin,
                                 type: CalendarDayType.Type02, // Orange
@@ -400,8 +405,7 @@ sap.ui.define([
         },
 
         _prepareStoredFaceDescriptor: async function (storedPhotoFromDB) {
-
-            
+     
             console.log("inside _prepareStoredFaceDescriptor");
             var oModel = this.getView().getModel("DBdataModel");
             this.setStoredEmployeePhoto(storedPhotoFromDB);
@@ -431,24 +435,8 @@ sap.ui.define([
 
                 const oCtx = oCanvas.getContext("2d", { willReadFrequently: true });
                 oCtx.drawImage(oStoredImg, 0, 0, oCanvas.width, oCanvas.height);
-
-                // 2. Use TinyFaceDetectorOptions + tiny landmarks (true) for <200ms execution
-                // const oOptions = new window.faceapi.TinyFaceDetectorOptions({
-                //     inputSize: 320,
-                //     scoreThreshold: 0.25
-                // });
-
-
-                // let oStoredDetection = await window.faceapi
-                //     .detectSingleFace(oCanvas)
-                //     .withFaceLandmarks()
-                //     .withFaceDescriptor();
-
-
-
-                // // 2. Fallback to accurate SsdMobilenetv1 if TinyFaceDetector misses the stored photo
-                // if (!oStoredDetection) {
                 console.log("TinyFaceDetector missed stored photo, falling back to SsdMobilenetv1...");
+
                 const oStoredDetection = await window.faceapi
                     .detectSingleFace(oCanvas, new window.faceapi.SsdMobilenetv1Options({ minConfidence: 0.3 }))
                     .withFaceLandmarks()
@@ -752,9 +740,7 @@ sap.ui.define([
         onSelectDynamicShift: function (oEvent) {
             if (oEvent.getParameter("selected")) {
                 var oCtx = oEvent.getSource().getBindingContext("DBdataModel");
-                //console.log("onSelectDynamicShift",oCtx);
                 var sSelectedShiftId = oCtx.getProperty("ShiftID");
-                //console.log("sSelectedShiftId",sSelectedShiftId);
                 var oModel = this.getView().getModel("DBdataModel");
                 oModel.setProperty("/ShiftID", sSelectedShiftId);
                 console.log("Selected ShiftID:", sSelectedShiftId);
@@ -876,19 +862,8 @@ sap.ui.define([
             });
         },
 
-        // sending daily attendence to the DB
-        //sendDailyAtt:function(){
-
-        //},
-
         updateUIafterPunch:function(time){
             var oModel = this.getView().getModel("DBdataModel");
-            
-            //     "CurrentStatus" : "Not Checked In",
-            //     checkInTime: "--:--",
-            //     checkOutTime: "--:--",
-            //     buttonText: "Check In",
-            //     badgeText: "Pending",
              oModel.setProperty("/CurrentStatus","Checked In");
              oModel.setProperty("/checkInTime",time);
              //oModel.setProperty("/checkOutTime","Checked In");

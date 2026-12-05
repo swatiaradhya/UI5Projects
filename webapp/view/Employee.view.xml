@@ -16,11 +16,11 @@
                     class="SidebarPage"
                     backgroundDesign= "List">
                     <List itemPress=".onListItemPress" mode="SingleSelectMaster" class="SidebarList">
-                        <StandardListItem title="Home" icon="sap-icon://home" custom:to="employeeHomeView" type="Active"/>
-                        <StandardListItem title="My Attendence" icon="sap-icon://calendar" custom:to="employeeAttendanceView" type="Active"/>
-                        <StandardListItem title="Apply Correction" icon="sap-icon://edit" custom:to="employeeHomeView" type="Active"/>
-                        <StandardListItem title="My Requests" icon="sap-icon://request" custom:to="employeeHomeView" type="Active"/>
-                        <StandardListItem title="My Profile" icon="sap-icon://employee" custom:to="employeeHomeView" type="Active"/>
+                        <StandardListItem title="{i18n>sideBarmenu1}" icon="sap-icon://home" custom:to="employeeHomeView" type="Active"/>
+                        <StandardListItem title="{i18n>sideBarmenu2}" icon="sap-icon://calendar" custom:to="employeeAttendanceView" type="Active"/>
+                        <StandardListItem title="{i18n>sideBarmenu3}" icon="sap-icon://edit" custom:to="employeeHomeView" type="Active"/>
+                        <StandardListItem title="{i18n>sideBarmenu4}" icon="sap-icon://request" custom:to="employeeHomeView" type="Active"/>
+                        <StandardListItem title="{i18n>sideBarmenu5}" icon="sap-icon://employee" custom:to="employeeHomeView" type="Active"/>
                     </List>
                 </Page>
             </masterPages>

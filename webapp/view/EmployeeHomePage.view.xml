@@ -54,7 +54,7 @@
                                 <HBox alignItems="Center" class="sapUiMediumMarginEnd">
                                     <Avatar src="sap-icon://calendar" displaySize="S" displayShape="Circle" class="sapUiSmallMarginEnd" />
                                     <VBox>
-                                        <Label text="Current Status" />
+                                        <Label text="{i18n>attStatus}" />
                                         <Title text="{DBdataModel>/CurrentStatus}" level="H3" class="hrmsStatusBlue" />
                                     </VBox>
                                 </HBox>
@@ -65,7 +65,7 @@
                                 <VBox class="sapUiMediumMarginBeginEnd">
                                     <HBox alignItems="Center">
                                         <core:Icon src="sap-icon://history" class="sapUiTinyMarginEnd" color="#556b82" />
-                                        <Label text="Check In" />
+                                        <Label text="{i18n>attIn}" />
                                     </HBox>
                                     <Title text="{DBdataModel>/checkInTime}" level="H3" />
                                 </VBox>
@@ -76,7 +76,7 @@
                                 <VBox class="sapUiMediumMarginBeginEnd">
                                     <HBox alignItems="Center">
                                         <core:Icon src="sap-icon://log" class="sapUiTinyMarginEnd" color="#556b82" />
-                                        <Label text="Check Out" />
+                                        <Label text="{i18n>attOut}" />
                                     </HBox>
                                     <Title text="{DBdataModel>/checkOutTime}" level="H3" />
                                 </VBox>
@@ -86,7 +86,7 @@
                                 <!-- Right Section: Check In CTA + Note -->
                                 <VBox alignItems="End" width="16rem">
                                     <Button text="{DBdataModel>/buttonText}"  enabled="{= ${DBdataModel>/CurrentStatus} !== 'Checked Out' }" class="punchBtn" width="15rem" icon="sap-icon://map" press=".onTogglePress" type="Emphasized" />
-                                    <Text text="Location and selfie verification as per your attendance policy." class="hrmsPolicyNote sapUiTinyMarginTop" />
+                                    <Text text="{i18n>btnSubH}" class="hrmsPolicyNote sapUiTinyMarginTop" />
                                 </VBox>
                             </HBox>
                         </VBox>
@@ -99,7 +99,7 @@
                                 <headerToolbar>
                                     <OverflowToolbar style="Clear">
                                         <core:Icon src="sap-icon://calendar" color="#0a6ed1"/>
-                                        <Title text="My Attendance Summary" level="H4"/>
+                                        <Title text="{i18n>attSummary}" level="H4"/>
                                     </OverflowToolbar>
                                 </headerToolbar>
                                 <content>
@@ -107,22 +107,22 @@
                                         <VBox alignItems="Center" class="summaryBox">
                                             <core:Icon src="sap-icon://accept" size="2rem" color="#2b7c2b"/>
                                             <Title text="{DBdataModel>/presentDays}" level="H2" class="sapUiTinyMarginTop"/>
-                                            <Label text="Present"/>
+                                            <Label text="{i18n>sumStatus1}"/>
                                         </VBox>
                                         <VBox alignItems="Center" class="summaryBox">
                                             <core:Icon src="sap-icon://decline" size="2rem" color="#bb0000"/>
                                             <Title text="{DBdataModel>/absentDays}" level="H2" class="sapUiTinyMarginTop"/>
-                                            <Label text="Absent"/>
+                                            <Label text="{i18n>sumStatus2}"/>
                                         </VBox>
                                         <VBox alignItems="Center" class="summaryBox">
                                             <core:Icon src="sap-icon://lateness" size="2rem" color="#e76500"/>
                                             <Title text="{DBdataModel>/halfDays}" level="H2" class="sapUiTinyMarginTop"/>
-                                            <Label text="Half Day"/>
+                                            <Label text="{i18n>sumStatus3}"/>
                                         </VBox>
                                         <VBox alignItems="Center" class="summaryBox">
                                             <core:Icon src="sap-icon://time-entry-request" size="2rem" color="#0a6ed1"/>
                                             <Title text="{DBdataModel>/totalHours}" level="H2" class="sapUiTinyMarginTop"/>
-                                            <Label text="Total Hours"/>
+                                            <Label text="{i18n>sumStatus5}"/>
                                         </VBox>
                                     </HBox>
                                 </content>
@@ -130,33 +130,26 @@
                                 
                             <!-- Calendar Widget -->
                             <Panel width="38%" class="hrmsCard">
-                            <!--  <headerToolbar>
-                                    <OverflowToolbar style="Clear">
-                                        <core:Icon src="sap-icon://calendar" color="#0a6ed1"/>
-                                    <Title text="{DBdataModel>/calendarMonth}" level="H4"/> 
-                                    </OverflowToolbar>
-                                </headerToolbar> -->
                                 <content>
-
                                     <unified:Calendar id="attendanceCalendar" width="100%" showWeekNumbers="false" months="1"/>
                                   
                                     <!-- Color Indicator / Legend -->
                                     <HBox justifyContent="SpaceAround" alignItems="Center" class="calendarLegendBox sapUiSmallMarginTop">
                                         <HBox alignItems="Center">
                                             <core:Icon src="sap-icon://circle-task-2" color="#2e7d32" size="0.75rem" class="sapUiTinyMarginEnd" />
-                                            <Text text="Present" class="legendText" />
+                                            <Text text="{i18n>sumStatus1}" class="legendText" />
                                         </HBox>
                                         <HBox alignItems="Center">
                                             <core:Icon src="sap-icon://circle-task-2" color="#c62828" size="0.75rem" class="sapUiTinyMarginEnd" />
-                                            <Text text="Absent" class="legendText" />
+                                            <Text text="{i18n>sumStatus2}" class="legendText" />
                                         </HBox>
                                         <HBox alignItems="Center">
                                             <core:Icon src="sap-icon://circle-task-2" color="#ef6c00" size="0.75rem" class="sapUiTinyMarginEnd" />
-                                            <Text text="Half Day" class="legendText" />
+                                            <Text text="{i18n>sumStatus3}" class="legendText" />
                                         </HBox>
                                         <HBox alignItems="Center">
                                             <core:Icon src="sap-icon://circle-task-2" color="#1565c0" size="0.75rem" class="sapUiTinyMarginEnd" />
-                                            <Text text="Holiday" class="legendText" />
+                                            <Text text="{i18n>sumStatus4}" class="legendText" />
                                         </HBox>
                                     </HBox>
 
