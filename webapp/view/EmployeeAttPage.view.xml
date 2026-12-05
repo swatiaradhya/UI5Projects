@@ -95,8 +95,7 @@
                             
                             <ObjectStatus
                                 text="{timesheetModel>/Status}"
-                                state="{= ${timesheetModel>/Status} === 'Present' ? 'Success' : 'Warning' }"/>
-                            
+                                state="{= ${timesheetModel>/Status} === 'Present' ? 'Success' : 'Warning' }"/>    
                         </cells>
                     </ColumnListItem>
                 </items>

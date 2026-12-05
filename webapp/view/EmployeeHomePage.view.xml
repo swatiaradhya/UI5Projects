@@ -6,126 +6,169 @@
     xmlns:unified="sap.ui.unified"
     displayBlock="true">
     <Page id="page" enableScrolling="true"  showHeader="false">	
-    <content>
-        <VBox height="100%" >
-            <VBox class="sapUiSmallMargin">
+        <content>
+            <VBox height="100%" >
+                <VBox class="sapUiSmallMargin">
 
-                <!-- 1. Welcome Banner -->
-                <HBox alignItems="Center" class="WelcomeBanner sapUiSmallMarginBottom">
-                    <Avatar src="sap-icon://person-placeholder" displaySize="M" class="sapUiMediumMarginEnd" />
-                    <VBox>
-                        <Title text="Welcome," level="H2" class="WelcomeTitle" />
-                        <Text text="My Attendance • November 2026" class="hrmsWelcomeSub" />
-                    </VBox>
-                </HBox>
-
-                <!-- 2. Today's Attendance Card -->
-                <VBox class="hSection sapUiSmallMarginBottom">
-                    <!-- Card Header -->
-                    <HBox justifyContent="SpaceBetween" alignItems="Center" class="sapUiSmallMarginBottom">
-                        <Title text="Today's Attendance" level="H4" />
-                        <ObjectStatus text="{DBdataModel>/badgeText}" state="Warning" icon="sap-icon://pending" inverted="true" />
-                    </HBox>
-
-                    <!-- Card Body (Horizontal Sections with Vertical Layers) -->
-                    <HBox alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap">
-                        <!-- Left Section: Calendar Icon + Status -->
-                        <HBox alignItems="Center" class="sapUiMediumMarginEnd">
-                            <Avatar src="sap-icon://calendar" displaySize="S" displayShape="Circle" class="sapUiSmallMarginEnd" />
+                    <HBox justifyContent="SpaceBetween" alignItems="Center" width="100%" class="welcomeBanner sapUiMediumMarginBottom">
+                        <!-- 1. Welcome Banner -->
+                        <HBox alignItems="Center" class="bannerProfileBox sapUiSmallMarginBottom">
+                            <Avatar src="sap-icon://person-placeholder" displaySize="M" class="sapUiMediumMarginEnd" />
                             <VBox>
-                                <Label text="Current Status" />
-                                <Title text="{DBdataModel>/CurrentStatus}" level="H3" class="hrmsStatusBlue" />
+                                <Title text="{i18n>welcomeBar}," level="H2" class="WelcomeTitle" />
+                                <Text text="{i18n>welcomeBarText} • {DBdataModel>/calendarMonth}" class="hrmsWelcomeSub" />
                             </VBox>
                         </HBox>
 
-                        <ToolbarSeparator class="hrmsTallDivider" />
+                        <!-- Right Side: Select Shift RadioButton Card -->
+                        <VBox class="bannerShiftCard">
+                            <Label text="Select Shift:" design="Bold" class="sapUiTinyMarginBottom"/>
+                            <HBox alignItems="Center" items="{DBdataModel>/shiftList}">
 
-                        <!-- Middle Section 1: Check In Time -->
-                        <VBox class="sapUiMediumMarginBeginEnd">
-                            <HBox alignItems="Center">
-                                <core:Icon src="sap-icon://history" class="sapUiTinyMarginEnd" color="#556b82" />
-                                <Label text="Check In" />
+                                <HBox alignItems="Center" class="shiftOptionItem sapUiMediumMarginEnd">
+                                    <RadioButton
+                                        groupName="shiftSelectionGroup"
+                                        selected="{= ${DBdataModel>ShiftID} === ${DBdataModel>/ShiftID} }"
+                                        enabled="{= ${DBdataModel>/CurrentStatus} === 'Not Checked In' }"
+                                        select="onSelectDynamicShift"/>
+                                    <VBox>
+                                        <Text text="{DBdataModel>ShiftName}" class="shiftTitleText"/>
+                                        <Text text="({DBdataModel>StartTime} - {DBdataModel>EndTime})" class="shiftTimeText"/>
+                                    </VBox>
+                                </HBox>
                             </HBox>
-                            <Title text="{DBdataModel>/checkInTime}" level="H3" />
-                        </VBox>
-
-                        <ToolbarSeparator class="hrmsTallDivider" />
-
-                        <!-- Middle Section 2: Check Out Time -->
-                        <VBox class="sapUiMediumMarginBeginEnd">
-                            <HBox alignItems="Center">
-                                <core:Icon src="sap-icon://log" class="sapUiTinyMarginEnd" color="#556b82" />
-                                <Label text="Check Out" />
-                            </HBox>
-                            <Title text="{DBdataModel>/checkOutTime}" level="H3" />
-                        </VBox>
-
-                        <ToolbarSeparator class="hrmsTallDivider" />
-
-                        <!-- Right Section: Check In CTA + Note -->
-                        <VBox alignItems="End" width="16rem">
-                            <Button text="{DBdataModel>/buttonText}" class="punchBtn" width="15rem" icon="sap-icon://map" press=".onTogglePress" type="Emphasized" />
-                            <Text text="Location and selfie verification as per your attendance policy." class="hrmsPolicyNote sapUiTinyMarginTop" />
                         </VBox>
                     </HBox>
-                </VBox>
 
-                    <!-- Bottom Row: Summary & Calendar -->
-            <HBox renderType="Bare" width="100%">
-                        
-                <!-- My Attendance Summary -->
-                <Panel  width="62%" class="hrmsCard sapUiMediumMarginEnd">
-                    <headerToolbar>
-                        <OverflowToolbar style="Clear">
-                            <core:Icon src="sap-icon://calendar" color="#0a6ed1"/>
-                            <Title text="My Attendance Summary" level="H4"/>
-                        </OverflowToolbar>
-                    </headerToolbar>
-                    <content>
-                        <HBox justifyContent="SpaceAround" class="sapUiSmallMarginTopBottom">
-                            <VBox alignItems="Center" class="summaryBox">
-                                <core:Icon src="sap-icon://accept" size="2rem" color="#2b7c2b"/>
-                                <Title text="{DBdataModel>/presentDays}" level="H2" class="sapUiTinyMarginTop"/>
-                                <Label text="Present"/>
-                            </VBox>
-                            <VBox alignItems="Center" class="summaryBox">
-                                <core:Icon src="sap-icon://decline" size="2rem" color="#bb0000"/>
-                                <Title text="1" level="H2" class="sapUiTinyMarginTop"/>
-                                <Label text="Absent"/>
-                            </VBox>
-                            <VBox alignItems="Center" class="summaryBox">
-                                <core:Icon src="sap-icon://lateness" size="2rem" color="#e76500"/>
-                                <Title text="{DBdataModel>/halfDays}" level="H2" class="sapUiTinyMarginTop"/>
-                                <Label text="Half Day"/>
-                            </VBox>
-                            <VBox alignItems="Center" class="summaryBox">
-                                <core:Icon src="sap-icon://time-entry-request" size="2rem" color="#0a6ed1"/>
-                                <Title text="{DBdataModel/totalHours}" level="H2" class="sapUiTinyMarginTop"/>
-                                <Label text="Total Hours"/>
-                            </VBox>
+                        <!-- 2. Today's Attendance Card -->
+                        <VBox class="hSection sapUiSmallMarginBottom">
+                            <!-- Card Header -->
+                            <HBox justifyContent="SpaceBetween" alignItems="Center" class="sapUiSmallMarginBottom">
+                                <Title text="{i18n>attendanceHeader}" level="H4" />
+                                <ObjectStatus text="{DBdataModel>/badgeText}" state="Warning" icon="sap-icon://pending" inverted="true" />
+                            </HBox>
+
+                            <!-- Card Body (Horizontal Sections with Vertical Layers) -->
+                            <HBox alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap">
+                                <!-- Left Section: Calendar Icon + Status -->
+                                <HBox alignItems="Center" class="sapUiMediumMarginEnd">
+                                    <Avatar src="sap-icon://calendar" displaySize="S" displayShape="Circle" class="sapUiSmallMarginEnd" />
+                                    <VBox>
+                                        <Label text="Current Status" />
+                                        <Title text="{DBdataModel>/CurrentStatus}" level="H3" class="hrmsStatusBlue" />
+                                    </VBox>
+                                </HBox>
+
+                                <ToolbarSeparator class="hrmsTallDivider" />
+
+                                <!-- Middle Section 1: Check In Time -->
+                                <VBox class="sapUiMediumMarginBeginEnd">
+                                    <HBox alignItems="Center">
+                                        <core:Icon src="sap-icon://history" class="sapUiTinyMarginEnd" color="#556b82" />
+                                        <Label text="Check In" />
+                                    </HBox>
+                                    <Title text="{DBdataModel>/checkInTime}" level="H3" />
+                                </VBox>
+
+                                <ToolbarSeparator class="hrmsTallDivider" />
+
+                                <!-- Middle Section 2: Check Out Time -->
+                                <VBox class="sapUiMediumMarginBeginEnd">
+                                    <HBox alignItems="Center">
+                                        <core:Icon src="sap-icon://log" class="sapUiTinyMarginEnd" color="#556b82" />
+                                        <Label text="Check Out" />
+                                    </HBox>
+                                    <Title text="{DBdataModel>/checkOutTime}" level="H3" />
+                                </VBox>
+
+                                <ToolbarSeparator class="hrmsTallDivider" />
+
+                                <!-- Right Section: Check In CTA + Note -->
+                                <VBox alignItems="End" width="16rem">
+                                    <Button text="{DBdataModel>/buttonText}"  enabled="{= ${DBdataModel>/CurrentStatus} !== 'Checked Out' }" class="punchBtn" width="15rem" icon="sap-icon://map" press=".onTogglePress" type="Emphasized" />
+                                    <Text text="Location and selfie verification as per your attendance policy." class="hrmsPolicyNote sapUiTinyMarginTop" />
+                                </VBox>
+                            </HBox>
+                        </VBox>
+
+                        <!-- Bottom Row: Summary & Calendar -->
+                        <HBox renderType="Bare" width="100%">
+                                    
+                            <!-- My Attendance Summary -->
+                            <Panel  width="62%" class="hrmsCard sapUiMediumMarginEnd">
+                                <headerToolbar>
+                                    <OverflowToolbar style="Clear">
+                                        <core:Icon src="sap-icon://calendar" color="#0a6ed1"/>
+                                        <Title text="My Attendance Summary" level="H4"/>
+                                    </OverflowToolbar>
+                                </headerToolbar>
+                                <content>
+                                    <HBox justifyContent="SpaceAround" class="sapUiSmallMarginTopBottom">
+                                        <VBox alignItems="Center" class="summaryBox">
+                                            <core:Icon src="sap-icon://accept" size="2rem" color="#2b7c2b"/>
+                                            <Title text="{DBdataModel>/presentDays}" level="H2" class="sapUiTinyMarginTop"/>
+                                            <Label text="Present"/>
+                                        </VBox>
+                                        <VBox alignItems="Center" class="summaryBox">
+                                            <core:Icon src="sap-icon://decline" size="2rem" color="#bb0000"/>
+                                            <Title text="{DBdataModel>/absentDays}" level="H2" class="sapUiTinyMarginTop"/>
+                                            <Label text="Absent"/>
+                                        </VBox>
+                                        <VBox alignItems="Center" class="summaryBox">
+                                            <core:Icon src="sap-icon://lateness" size="2rem" color="#e76500"/>
+                                            <Title text="{DBdataModel>/halfDays}" level="H2" class="sapUiTinyMarginTop"/>
+                                            <Label text="Half Day"/>
+                                        </VBox>
+                                        <VBox alignItems="Center" class="summaryBox">
+                                            <core:Icon src="sap-icon://time-entry-request" size="2rem" color="#0a6ed1"/>
+                                            <Title text="{DBdataModel>/totalHours}" level="H2" class="sapUiTinyMarginTop"/>
+                                            <Label text="Total Hours"/>
+                                        </VBox>
+                                    </HBox>
+                                </content>
+                            </Panel>
+                                
+                            <!-- Calendar Widget -->
+                            <Panel width="38%" class="hrmsCard">
+                            <!--  <headerToolbar>
+                                    <OverflowToolbar style="Clear">
+                                        <core:Icon src="sap-icon://calendar" color="#0a6ed1"/>
+                                    <Title text="{DBdataModel>/calendarMonth}" level="H4"/> 
+                                    </OverflowToolbar>
+                                </headerToolbar> -->
+                                <content>
+
+                                    <unified:Calendar id="attendanceCalendar" width="100%" showWeekNumbers="false" months="1"/>
+                                  
+                                    <!-- Color Indicator / Legend -->
+                                    <HBox justifyContent="SpaceAround" alignItems="Center" class="calendarLegendBox sapUiSmallMarginTop">
+                                        <HBox alignItems="Center">
+                                            <core:Icon src="sap-icon://circle-task-2" color="#2e7d32" size="0.75rem" class="sapUiTinyMarginEnd" />
+                                            <Text text="Present" class="legendText" />
+                                        </HBox>
+                                        <HBox alignItems="Center">
+                                            <core:Icon src="sap-icon://circle-task-2" color="#c62828" size="0.75rem" class="sapUiTinyMarginEnd" />
+                                            <Text text="Absent" class="legendText" />
+                                        </HBox>
+                                        <HBox alignItems="Center">
+                                            <core:Icon src="sap-icon://circle-task-2" color="#ef6c00" size="0.75rem" class="sapUiTinyMarginEnd" />
+                                            <Text text="Half Day" class="legendText" />
+                                        </HBox>
+                                        <HBox alignItems="Center">
+                                            <core:Icon src="sap-icon://circle-task-2" color="#1565c0" size="0.75rem" class="sapUiTinyMarginEnd" />
+                                            <Text text="Holiday" class="legendText" />
+                                        </HBox>
+                                    </HBox>
+
+                                </content>
+                            </Panel>
+
                         </HBox>
-                    </content>
-                </Panel>
-                     
-                <!-- Calendar Widget -->
-                <Panel width="38%" class="hrmsCard">
-                    <headerToolbar>
-                        <OverflowToolbar style="Clear">
-                            <core:Icon src="sap-icon://calendar" color="#0a6ed1"/>
-                            <Title text="November 2026" level="H4"/>
-                        </OverflowToolbar>
-                    </headerToolbar>
-                    <content>
-                        <unified:Calendar id="attendanceCalendar" width="100%" months="1"/>
-                    </content>
-                </Panel>
 
-            </HBox>
-            </VBox>  
+                   
 
-          
-        </VBox>    
-    </content>
-      
+                </VBox>    
+            </VBox>    
+        </content>    
     </Page>
 </mvc:View>

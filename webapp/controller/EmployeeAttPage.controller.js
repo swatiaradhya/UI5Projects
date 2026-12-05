@@ -4,8 +4,9 @@ sap.ui.define([
     "sap/ui/model/json/JSONModel",
     "sap/ui/unified/DateRange",
     "sap/ui/core/format/DateFormat",
-    "sap/m/MessageToast"
-], (Controller,CommonFunctions,JSONModel,DateRange,DateFormat,MessageToast) => {
+    "sap/m/MessageToast",
+    "sap/ui/core/BusyIndicator"
+], (Controller,CommonFunctions,JSONModel,DateRange,DateFormat,MessageToast,BusyIndicator) => {
     "use strict";
 
     return Controller.extend("com.sap.attmodule.empatt.controller.EmployeeAttPage", {
@@ -59,6 +60,8 @@ sap.ui.define([
             var oModel = this.getView().getModel("timesheetModel");
             var oDbConfig = CommonFunctions.DBdetails("DailyAttendance");
             var oTable = this.byId("timesheetTable");
+
+            BusyIndicator.show(0);
             // 2. Executing the GET AJAX call
             jQuery.ajax({
 
@@ -69,7 +72,7 @@ sap.ui.define([
                 dataType: "json",
                  
                 success: function (oResponse) {
-                    
+                    BusyIndicator.hide();
                     var allAttData = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
                     console.log("allAttData",allAttData);
 
@@ -133,6 +136,7 @@ sap.ui.define([
                 }.bind(this),
                 error: function (oError) {
                     console.error("GET failed:", oError);
+                    BusyIndicator.hide();
                     sap.m.MessageBox.error("Failed to get the data. Status: " + oError.status);
                 }.bind(this)
             });

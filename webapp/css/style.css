@@ -55,14 +55,36 @@
     color: #ffffff !important;
     font-weight: 600 !important;
 }
-.WelcomeBanner {
-    background: linear-gradient(135deg, #dceafc 0%, #bfd9fa 100%);
-    padding: 1rem 1rem;
-    border-radius: 0.75rem;
+.welcomeBanner {
+    background: linear-gradient(135deg, #dcebfa 0%, #eef5fc 100%);
+    padding: 16px 20px;
+    border-radius: 10px;
+    flex-wrap: nowrap !important;
+}
+
+.bannerProfileBox {
+    flex-shrink: 0;
 }
 .WelcomeTitle {
     color: #0b2d5b !important;
     font-weight: 700 !important;
+}
+.bannerShiftCard {
+    background-color:transparent;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #d0e1f5;
+    box-shadow: 0 2px 6px rgba(10, 110, 209, 0.06);
+}
+/* Compact spacing inside RadioButtonGroup so all 3 fit comfortably */
+.bannerShiftCard .sapMRb {
+    margin-right: 8px !important;
+}
+
+/* Allow long shift labels to wrap cleanly if needed */
+.bannerShiftCard .sapMRbBLabel {
+    font-size: 0.85rem;
+    line-height: 1.25;
 }
 .hSection {
     background-color: #ffffff;
@@ -70,3 +92,53 @@
     padding: 1rem;
     box-shadow: 0 2px 8px rgba(11, 45, 91, 0.06);
 }
+
+
+/* Present (Type08) - Green */
+.sapUiCalItemType08 {
+    background-color: #e6f7ed !important;
+    color: #2b7c2b !important;
+    font-weight: 700;
+    border-radius: 6px;
+}
+
+/* Half Day (Type02) - Orange */
+.sapUiCalItemType02 {
+    background-color: #fff3e0 !important;
+    color: #e76500 !important;
+    font-weight: 700;
+    border-radius: 6px;
+}
+
+/* Absent (Type03) - Red */
+.sapUiCalItemType03 {
+    background-color: #ffe6e6 !important;
+    color: #bb0000 !important;
+    font-weight: 700;
+    border-radius: 6px;
+}
+
+/* Holiday (Type01) - Blue */
+.sapUiCalItemType01 {
+    background-color: #e6f0fa !important;
+    color: #0a6ed1 !important;
+    font-weight: 700;
+    border-radius: 6px;
+}
+
+/*for i18n*/
+html[lang="hi"] body,
+html[lang="hi"] .sapMText,
+html[lang="hi"] .sapMLabel,
+html[lang="hi"] .sapMTitle,
+html[lang="hi"] .sapMBtnContent {
+    font-family: "Noto Sans Devanagari", "72", Arial, sans-serif !important;
+}
+
+html[lang="hi"] .sapMLabelBold,
+html[lang="hi"] .sapMTitle {
+    font-weight: 700 !important;
+    color: #000000;
+}
+
+
