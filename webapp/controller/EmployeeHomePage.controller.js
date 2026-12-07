@@ -17,7 +17,7 @@ sap.ui.define([
         onInit() {
     
             var oDBdata = {
-                "AttendanceID": "4a4d3332-7c56-43d3-a684-3ec0b5957fde", 
+                "AttendanceID": "", 
                 "EmployeeID": "", 
                 "AttendanceDate": "", 
                 "PunchDateTime": "", 

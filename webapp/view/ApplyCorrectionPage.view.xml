@@ -1,0 +1,7 @@
+<mvc:View controllerName="com.sap.attmodule.empatt.controller.Employee"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+    <Page id="correctionPage" showHeader="false">
+    
+    </Page>
+</mvc:View>

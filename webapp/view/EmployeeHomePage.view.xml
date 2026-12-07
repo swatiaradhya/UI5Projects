@@ -10,7 +10,7 @@
             <VBox height="100%" >
                 <VBox class="sapUiSmallMargin">
 
-                    <HBox justifyContent="SpaceBetween" alignItems="Center" width="100%" class="welcomeBanner sapUiMediumMarginBottom">
+                    <HBox justifyContent="SpaceBetween" alignItems="Center" width="100%" class="welcomeBanner sapUiSmallMarginBottom">
                         <!-- 1. Welcome Banner -->
                         <HBox alignItems="Center" class="bannerProfileBox sapUiSmallMarginBottom">
                             <Avatar src="sap-icon://person-placeholder" displaySize="M" class="sapUiMediumMarginEnd" />

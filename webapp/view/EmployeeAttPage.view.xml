@@ -29,13 +29,23 @@
             <u:CalendarDateInterval
                 id="weeklyCalendar"
                 days="7"
-                singleSelection="true"
-                intervalSelection="false"
+                width="100%"
                 select=".onDateSelect"
-                width="100%"/>
+                startDateChange=".onStartDateChange"
+                specialDates="{
+                    path: 'attendanceModel>/calendarData',
+                    templateShareable: false
+                }">
+                 <u:specialDates>
+                    <u:DateTypeRange
+                        startDate="{attendanceModel>startDate}"
+                        type="{attendanceModel>type}"
+                        tooltip="{attendanceModel>title}" />
+                </u:specialDates>
+            </u:CalendarDateInterval>
 
             <!-- Filter Bar -->
-            <HBox alignItems="End" justifyContent="SpaceBetween" class="sapUiSmallMargin customFilterBox">
+            <!-- <HBox alignItems="End" justifyContent="SpaceBetween" class="sapUiSmallMargin customFilterBox">
                 <HBox>
                     <VBox class="sapUiSmallMarginEnd">
                         <Label text="Month:"/>
@@ -52,28 +62,28 @@
                     <Button text="Go" type="Emphasized" press=".onSearch" class="sapUiTinyMarginEnd"/>
                     <Button text="Clear" type="Transparent" press=".onClear"/>
                 </HBox>
-            </HBox>
+            </HBox> -->
 
             <!-- Info Banner -->
-            <MessageStrip
+            <!-- <MessageStrip
                 text="Please select records with the status of 'Saved' to proceed with submission or deletion"
                 type="Information"
                 showIcon="true"
-                class="sapUiSmallMarginBeginEnd"/>
+                class="sapUiSmallMarginBeginEnd"/> -->
 
             <!-- Timesheet Data Table -->
             <Table
                 id="timesheetTable"
-                mode="MultiSelect"
                 noDataText="No Data"
+                items="{timesheetModel>/records}"
                 class="sapUiSmallMargin">
                 <headerToolbar>
                     <OverflowToolbar>
-                        <Title text="Timesheet Details" level="H4"/>
-                        <ToolbarSpacer/>
+                        <Title text="Attendance Details" level="H4"/>
+                        <!-- <ToolbarSpacer/>
                         <Button text="Fill Timesheet" type="Transparent" press=".onOpenFillDialog"/>
                         <Button text="Download Template" type="Transparent" press=".onDownloadTemplate"/>
-                        <Button text="Upload Timesheet" type="Transparent" press=".onOpenUploadDialog"/>
+                        <Button text="Upload Timesheet" type="Transparent" press=".onOpenUploadDialog"/> -->
                     </OverflowToolbar>
                 </headerToolbar>
                 <columns>
@@ -86,30 +96,22 @@
                     
                 </columns>
                 <items>
-                    <ColumnListItem visible="{= !!${timesheetModel>/Date} }">
+                    <ColumnListItem>
                         <cells>
-                            <Text text="{timesheetModel>/Date}"/>
-                            <Text text="{timesheetModel>/CheckIntime}"/>
-                            <Text text="{timesheetModel>/CheckOutTime}"/>
-                            <Text text="{timesheetModel>/HoursWorked}"/>
+                            <Text text="{timesheetModel>Date}"/>
+                            <Text text="{timesheetModel>CheckIntime}"/>
+                            <Text text="{timesheetModel>CheckOutTime}"/>
+                             <Text text="{timesheetModel>HoursWorked}"/>
                             
                             <ObjectStatus
-                                text="{timesheetModel>/Status}"
-                                state="{= ${timesheetModel>/Status} === 'Present' ? 'Success' : 'Warning' }"/>    
+                                text="{timesheetModel>Status}"
+                                state="{= ${timesheetModel>Status} === 'Present' ? 'Success' : 'Warning' }"/> 
                         </cells>
                     </ColumnListItem>
                 </items>
             </Table>
+            
         </content>
 
-        <!-- <footer>
-            <OverflowToolbar>
-                <Text text="Developed by Kalpavriksha Technologies" class="sapUiSmallMarginBegin"/>
-                <ToolbarSpacer/>
-                <Button text="Download Timesheet" type="Transparent" press=".onDownloadData"/>
-                <Button text="Submit" type="Emphasized" enabled="{viewModel>/canSubmitOrDelete}" press=".onSubmitRecords"/>
-                <Button text="Delete" type="Reject" enabled="{viewModel>/canSubmitOrDelete}" press=".onDeleteRecords"/>
-            </OverflowToolbar>
-        </footer> -->
     </Page>
 </mvc:View>

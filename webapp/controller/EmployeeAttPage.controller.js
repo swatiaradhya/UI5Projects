@@ -12,52 +12,52 @@ sap.ui.define([
     return Controller.extend("com.sap.attmodule.empatt.controller.EmployeeAttPage", {
         onInit() {
 
-            var oTimeSheetModel = new JSONModel({
-                Date:"",
-                CheckIntime:"",
-                CheckOutTime:"",
-                HoursWorked:"",
-                Status:""
+            var attendenceData = new JSONModel({
+               calendarData:[],
+               allRecords: []
             });
 
-            this.getView().setModel(oTimeSheetModel,"timesheetModel");
+            this.getView().setModel(attendenceData,"attendanceModel");
 
-            var oCal = this.byId("weeklyCalendar");
+            // Store an array of records for the table
+            var oTimesheetModel = new JSONModel({
+                records: []
+            });
+            this.getView().setModel(oTimesheetModel, "timesheetModel");
+            this._loadAttDataFromDB();
+        },
 
-            // Programmatically select today's date on load
-            oCal.removeAllSelectedDates();
-            oCal.addSelectedDate(new DateRange({
-                startDate: new Date()
-            }));
-            
+        // Triggered when clicking left (<) or right (>) arrows on the calendar
+        onStartDateChange: function (oEvent) {
+            var oCalendar = oEvent.getSource();
+            // Clear single-day selection so user knows they are viewing the whole week
+            oCalendar.removeAllSelectedDates();
+            this._filterTableForVisibleInterval(oCalendar);
         },
 
         // on click of date
         onDateSelect:function(oEvent){
-            var selectedDate = oEvent.getSource().getSelectedDates();
-            console.log("selectedDate",selectedDate);
-            var oTimesheetModel = this.getView().getModel("timesheetModel");
-
-             // wipes previous values
-            oTimesheetModel.setData({});
-
-
-             if (selectedDate.length > 0) {
-                var oSelectedDate = selectedDate[0].getStartDate();
-                console.log("oSelectedDate",oSelectedDate);
-                // Format date as yyyy-MM-dd (e.g., for filtering a table or OData call)
-                var oDateFormat = DateFormat.getDateInstance({ pattern: "yyyy-MM-dd" });
-                var sFormattedDate = oDateFormat.format(oSelectedDate);
-
-                MessageToast.show("Selected Date: " + sFormattedDate);
-                this._loadAttDataFromDB(sFormattedDate);
+            var selectedDates = oEvent.getSource().getSelectedDates();
+            console.log("selectedDates",selectedDates);
+            if (selectedDates.length === 0) {
+                return;
             }
+
+             var oSelectedDate = selectedDates[0].getStartDate();
+             var sYMD = this._toYMDString(oSelectedDate);
+           
+
+
+           // Filter table to just the clicked day
+            this._filterTableByDateRange(sYMD, sYMD);
+            
         },
 
         // getting DB values using GET AJAX call
-        _loadAttDataFromDB:function(selectedDate){
+        _loadAttDataFromDB:function(){
         
-            var oModel = this.getView().getModel("timesheetModel");
+            var that = this;
+            var oModel = this.getView().getModel("attendanceModel");
             var oDbConfig = CommonFunctions.DBdetails("DailyAttendance");
             var oTable = this.byId("timesheetTable");
 
@@ -75,62 +75,23 @@ sap.ui.define([
                     BusyIndicator.hide();
                     var allAttData = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
                     console.log("allAttData",allAttData);
-
-                    // Filter only todays punches
-                    var selectedDateDetails = allAttData.filter(function (oItem) {
-                        
-                        console.log("oItem",oItem.Date);
-                        if (!oItem.Date) {
-                            return false;
-                        }
-
-                        var dateFromDB = oItem.Date.split("T")[0];
-                        console.log("dateFromDB",dateFromDB,"selectedDate",selectedDate);
-                        return dateFromDB === selectedDate;   
-                    });
-
-                    console.log("selectedDateDetails.length",selectedDateDetails.length,selectedDateDetails);
-
-                    // checking selected day record
-                    if (selectedDateDetails.length === 0) {
-                         oTable.unbindItems();
-                        return; 
-                    }
-
-                    //console.log("selectedDateDetails",selectedDateDetails.PunchIn);
-                    // Find Check In ("IN") and Check Out ("OUT") records
-                    var oInPunch = selectedDateDetails.find(function (p) { 
-                        console.log("oInPunch p.PunchIn",p.PunchIn);
-                        return p.PunchIn; 
-                    });
-                    console.log("oInPunch inside",selectedDateDetails.PunchIn);
-                    var oOutPunch = selectedDateDetails.find(function (p) {
-                        console.log("oOutPunch p.PunchOut",p.PunchOut);
-                        return p.PunchOut; 
-                    });
-                    console.log("oInPunch",oInPunch.PunchIn);
-                    console.log("oOutPunch",oOutPunch.PunchOut);
-
-                    var formattedInTime = this._timeFormat(oInPunch.PunchIn);
-                    var formattedOutTime = this._timeFormat(oOutPunch.PunchOut);
-                    console.log("formattedInTime",formattedInTime.sLocalTime12,formattedOutTime.sLocalTime12);
-
-                    var workedHours = (formattedOutTime.oDate-formattedInTime.oDate) / (1000*60*60);
-                    console.log("workedHours",workedHours);
-                     if (workedHours >= 8){
-                        oModel.setProperty("/Status", "Present");
-                    }else if (workedHours >= 4 && workedHours < 8){
-                        oModel.setProperty("/Status", "Half Day");
-                    }else{
-                        oModel.setProperty("/Status", "Absent");
-                    }
-                                           
-                    oModel.setProperty("/Date", selectedDate);
-                    oModel.setProperty("/CheckIntime", formattedInTime.sLocalTime12);
-                    oModel.setProperty("/CheckOutTime", formattedOutTime.sLocalTime12);
-                    oModel.setProperty("/HoursWorked", Math.round(workedHours) + " h");
+                    oModel.setProperty("/allRecords", allAttData);
+                    // Highlight all dates with DB records on the calendar
+                    var aCalendarHighlights = allAttData
+                        .filter(function (oItem) {
+                            return Boolean(oItem.Date);
+                        })
+                        .map(function (oItem) {
+                            return {
+                                startDate: this._timeFormat(oItem.Date),
+                                type: "Type01",
+                                title: oItem.Status || "Attendance Recorded"
+                            };
+                        }.bind(this));
                     
-                    
+
+                    console.log("aCalendarHighlights.length",aCalendarHighlights.length,aCalendarHighlights);
+                    oModel.setProperty("/calendarData", aCalendarHighlights);
                     oModel.refresh(true);
 
                 }.bind(this),
@@ -142,24 +103,79 @@ sap.ui.define([
             });
         },
 
-        _timeFormat:function(rawTime){
+        _timeFormat:function(DBdateTime){
 
-            var aParts = rawTime.split(":");
-            var oDate = new Date();
-            oDate.setHours(
-            parseInt(aParts[0], 10),
-            parseInt(aParts[1], 10),
-            parseInt(aParts[2] || 0, 10),
-            0
+            if(!DBdateTime){
+                return null;
+            }
+            // Extract YYYY-MM-DD part even if timestamp (e.g., T00:00:00Z) is included
+            var aParts = DBdateTime.split("T")[0].split("-");
+            //console.log("aParts",aParts);
+            return new Date(
+                parseInt(aParts[0], 10),
+                parseInt(aParts[1], 10) - 1, // Months are 0-indexed in JS
+                parseInt(aParts[2], 10)
             );
-
-            var dFormat = DateFormat.getTimeInstance({ pattern: "hh:mm a" });
-            //console.log("dFormat",dFormat);
-            var sLocalTime12 = dFormat.format(oDate);
-            console.log("sLocalTime12",sLocalTime12);
-
-            return {oDate,sLocalTime12};
         },
+
+
+
+        // Computes start & end of the visible 7-day strip and filters the table
+        _filterTableForVisibleInterval: function (oCalendar) {
+            console.log("_filterTableForVisibleInterval oCalendar",oCalendar);
+            var oStartDate = oCalendar.getStartDate();
+            if (!oStartDate) {
+                return;
+            }
+            var iDays = oCalendar.getDays() || 7;
+            var oEndDate = new Date(oStartDate.getTime());
+            oEndDate.setDate(oStartDate.getDate() + (iDays - 1));
+
+            var sStartYMD = this._toYMDString(oStartDate);
+            var sEndYMD = this._toYMDString(oEndDate);
+            console.log("_filterTableForVisibleInterval sStartYMD",sStartYMD);
+            console.log("_filterTableForVisibleInterval sEndYMD",sEndYMD);
+
+            this._filterTableByDateRange(sStartYMD, sEndYMD);
+        },
+
+
+         // Filters allRecords where Date is between sStartYMD and sEndYMD (inclusive)
+        _filterTableByDateRange: function (sStartYMD, sEndYMD) {
+            console.log("_filterTableByDateRange sEndYMD");
+            var aAllRecords = this.getView().getModel("attendanceModel").getProperty("/allRecords") || [];
+            var oTimesheetModel = this.getView().getModel("timesheetModel");
+
+            console.log("_filterTableByDateRange aAllRecords",aAllRecords);
+            var aFilteredRows = aAllRecords
+                .filter(function (oItem) {
+                    if (!oItem.Date) {
+                        return false;
+                    }
+                    var sRecordYMD = oItem.Date.split("T")[0];
+                    return sRecordYMD >= sStartYMD && sRecordYMD <= sEndYMD;
+                })
+                .map(function (oItem) {
+                    return {
+                        Date: oItem.Date.split("T")[0],
+                        CheckIntime: oItem.PunchIn || "-",
+                        CheckOutTime: oItem.PunchOut || "-",
+                        HoursWorked: oItem.TotalHoursWorked || "-",
+                        Status: oItem.Status || "Present"
+                    };
+                });
+
+            console.log("_filterTableByDateRange aFilteredRows",aFilteredRows);
+            oTimesheetModel.setProperty("/records", aFilteredRows);
+        },
+
+
+         _toYMDString: function (oDate) {
+            var sYear = oDate.getFullYear();
+            var sMonth = String(oDate.getMonth() + 1).padStart(2, "0");
+            var sDay = String(oDate.getDate()).padStart(2, "0");
+            return sYear + "-" + sMonth + "-" + sDay;
+        }
 
     });
 });
