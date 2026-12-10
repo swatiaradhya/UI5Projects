@@ -18,7 +18,7 @@ sap.ui.define([
     
             var oDBdata = {
                 "AttendanceID": "", 
-                "EmployeeID": "", 
+                "EmployeeID": "EMP001", 
                 "AttendanceDate": "", 
                 "PunchDateTime": "", 
                 "PunchType": "", 
@@ -69,6 +69,9 @@ sap.ui.define([
 
             this._loadFaceApiModels();
 
+            //getting perticular employee row
+            this._getEmployeeData();
+
             this._loadEmpDataFromDB();
 
             var oToday = new Date(); //"2026-11-18"
@@ -81,13 +84,27 @@ sap.ui.define([
             
         },
 
+        onAttHistoryPress:function(){
+            console.log("inside onAttHistoryPress");
+            this.getOwnerComponent().getRouter().navTo("RouteEmployeeAttendance");
+        },
+
+        onApplyCorrectionPress:function(){
+            this.getOwnerComponent().getRouter().navTo("RouteApplyCorrection");
+        },
+        
+        _getEmployeeData:function(){
+
+
+        },
+
         // calculating attendance summary for onemonth
         loadMonthAttendance: function (iYear, iMonth) {
             var oModel = this.getView().getModel("DBdataModel");
-            //var sEmployeeId = oModel.getProperty("/employeeId");
-
-            // 1. Calculate first day (00:00:00) and last day (23:59:59) of the month
-            // Note: JavaScript Date months are 0-indexed (0 = Jan, 10 = Nov)
+            var sEmployeeId = oModel.getProperty("/EmployeeID");
+            console.log("inside loadMonthAttendance sEmployeeId",sEmployeeId);
+            // calculate first day (00:00:00) and last day (23:59:59) of the month
+            // javascript Date months are 0-indexed (0 = Jan, 10 = Nov)
             var oStartDate =  new Date(Date.UTC(iYear, iMonth - 1, 1, 0, 0, 0, 0));
             var oEndDate = new Date(Date.UTC(iYear, iMonth, 0, 23, 59, 59, 999));
             console.log("oStartDate",oStartDate);
@@ -97,6 +114,7 @@ sap.ui.define([
             var sEnd = oEndDate.toISOString();     // "2026-12-31T23:59:59.999Z"
 
             var oDbConfig = CommonFunctions.DBdetails("DailyAttendance");
+            console.log("oDbConfig",oDbConfig);
 
             jQuery.ajax({
                
@@ -105,8 +123,15 @@ sap.ui.define([
                 type: "GET",
                 contentType: "application/json",
                 success: function (oResponse) {
-                    var aMonthlyPunches = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
-                    console.log("Monthly Attendance Records:", aMonthlyPunches);
+                    var aRawMonthlyPunches = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
+                    console.log("Monthly Attendance Records:", aRawMonthlyPunches);
+
+                    // Filter strictly for the logged-in employee
+                    var aMonthlyPunches = aRawMonthlyPunches.filter(function(oItem){
+                        var sRecordEmpId = oItem.EmployeeID;
+                        return String(sRecordEmpId).trim() === String(sEmployeeId).trim();
+                    })
+                    console.log("inside loadMonthAttendance Filtered aMonthlyPunches:", aMonthlyPunches);
                    
                      // Filter records matching the selected month
                     var aFilteredRows = aMonthlyPunches.filter(function (oRow) {
@@ -130,7 +155,11 @@ sap.ui.define([
             var oModel = this.getView().getModel("DBdataModel");
             console.log("_loadEmpDataFromDB",oModel.getProperty("/buttonText"));
 
+            var sEmployeeId = oModel.getProperty("/EmployeeID");
+            console.log("inside _loadEmpDataFromDB sEmployeeId",sEmployeeId);
+
             var oDbConfig = CommonFunctions.DBdetails("RawAttendance");
+            console.log("_loadEmpDataFromDB oDbConfig",oDbConfig);
             // 2. Executing the GET AJAX call
             jQuery.ajax({
 
@@ -145,9 +174,15 @@ sap.ui.define([
                     var oToday = new Date();
                     this.loadMonthAttendance(oToday.getFullYear(), oToday.getMonth() + 1);
                    
-                    var aAllPunches = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
-                    console.log("aAllPunches",aAllPunches);
+                    var rawData = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
+                    console.log("rawData",rawData);
 
+                    // Filter strictly for the logged-in employee
+                    var aAllPunches = rawData.filter(function(oItem){
+                        var sRecordEmpId = oItem.EmployeeID;
+                        return String(sRecordEmpId).trim() === String(sEmployeeId).trim();
+                    })
+                    console.log("Filtered aAllPunches:", aAllPunches);
                     var oNow = new Date(); //"2026-11-18"
                     var todayDate = String(oNow.getFullYear())+"-"+String(oNow.getMonth()+1).padStart(2, "0")+"-"+String(oNow.getDate()).padStart(2, "0");
                     console.log("todayDate",todayDate);
@@ -763,7 +798,7 @@ sap.ui.define([
             var finalCheckOutPayload = {
                     "DailyID": "4a4d3332-7c56-43d3-a684-3ec0b5957fde",  
                     "CustomerID": "CUS00000002", 
-                    "EmployeeID": "KL00005",  
+                    "EmployeeID": oModel.getProperty("/EmployeeID"),  
                     "Date": sDate, 
                     "ShiftID": oModel.getProperty("/ShiftID"),
                     "PunchIn": oModel.getProperty("/punchCheckIndateTime"), 
@@ -810,7 +845,7 @@ sap.ui.define([
 
             var checkInPayload = {
                 "AttendanceID": "ATT001", 
-                "EmployeeID": "KL00005", 
+                "EmployeeID": oModel.getProperty("/EmployeeID"), 
                 "AttendanceDate": sDate, 
                 "PunchDateTime": dateTime,
                 "PunchType": oModel.getProperty("/buttonText"), 

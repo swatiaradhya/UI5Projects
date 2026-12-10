@@ -1,0 +1,105 @@
+ 
+ <mvc:View controllerName="com.sap.attmodule.empatt.controller.MyRequests"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <Page id="myRequestPage" showHeader="false">
+
+        <content>
+                <VBox class="sapUiSmallMargin">
+
+                    <!-- 1. Header Banner -->
+                    <HBox alignItems="Center" class="welcomeBanner sapUiSmallMargin">
+                       <core:Icon
+                        src="sap-icon://history"
+                        size="2.0rem"
+                        color="#0a6ed1"
+                        class="sapUiSmallMarginEnd" />
+                       
+                        <VBox>
+                            <Title text="My Correction Requests" level="H2" class="WelcomeTitle" />
+                            <Text text="Track the approval status of your missed punch and time correction requests" class="hrmsWelcomeSub" />
+                        </VBox>
+                    </HBox>
+
+                    <!-- 2. KPI Summary Cards -->
+                    <HBox width="100%" justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
+                        <VBox width="24%" alignItems="Center" class="summaryBox">
+                            <core:Icon src="sap-icon://request" size="1.75rem" color="#0a6ed1" />
+                            <Title text="{RequestsModel>/requestStatus/total}" level="H2" class="sapUiTinyMarginTop" />
+                            <Label text="Total Requests" />
+                        </VBox>
+                        <VBox width="24%" alignItems="Center" class="summaryBox">
+                            <core:Icon src="sap-icon://pending" size="1.75rem" color="#e76500" />
+                            <Title text="{RequestsModel>/requestStatus/pending}" level="H2" class="sapUiTinyMarginTop" />
+                            <Label text="Pending" />
+                        </VBox>
+                        <VBox width="24%" alignItems="Center" class="summaryBox">
+                            <core:Icon src="sap-icon://accept" size="1.75rem" color="#2b7c2b" />
+                            <Title text="{RequestsModel>/requestStatus/approved}" level="H2" class="sapUiTinyMarginTop" />
+                            <Label text="Approved" />
+                        </VBox>
+                        <VBox width="24%" alignItems="Center" class="summaryBox">
+                            <core:Icon src="sap-icon://decline" size="1.75rem" color="#bb0000" />
+                            <Title text="{RequestsModel>/requestStatus/rejected}" level="H2" class="sapUiTinyMarginTop" />
+                            <Label text="Rejected" />
+                        </VBox>
+                    </HBox>
+
+                    <!-- 3. Requests Table Card -->
+                    <Panel width="100%" class="hrmsCard">
+                        <headerToolbar>
+                            <OverflowToolbar style="Clear">
+                                <core:Icon src="sap-icon://list" color="#0a6ed1" />
+                                <Title text="Request History" level="H4" />
+                                <ToolbarSpacer />
+                                <SegmentedButton selectedKey="ALL" selectionChange=".onFilterStatus">
+                                    <items>
+                                        <SegmentedButtonItem text="All" key="ALL" />
+                                        <SegmentedButtonItem text="Pending" key="Pending" />
+                                        <SegmentedButtonItem text="Approved" key="Approved" />
+                                        <SegmentedButtonItem text="Rejected" key="Rejected" />
+                                    </items>
+                                </SegmentedButton>
+                            </OverflowToolbar>
+                        </headerToolbar>
+                        <content>
+                            <Table 
+                                id="idRequestsTable" 
+                                items="{RequestsModel>/requestedDataList}" 
+                                growing="true" 
+                                growingThreshold="10"
+                                noDataText="No attendance correction requests found.">
+                                <columns>
+                                    <Column ><Text text="Request ID" /></Column>
+                                    <Column ><Text text="Attendance Date" /></Column>
+                                    <Column ><Text text="Request Type" /></Column>
+                                    <Column ><Text text="Requested Time" /></Column>
+                                    <Column ><Text text="Reason" /></Column>
+                                    <Column ><Text text="Status" /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Active" press=".onRequestItemPress">
+                                        <cells>
+                                            <ObjectIdentifier title="{RequestsModel>RegulationID}" />
+                                            <Text text="{RequestsModel>AttendanceDate}" />
+                                            <Text text="{RequestsModel>RequestType}" />
+                                            <Text text="{RequestsModel>requestedIn} - {RequestsModel>requestedOut}" />
+                                            <Text text="{RequestsModel>Reason}" maxLines="1" />
+                                            <ObjectStatus 
+                                                text="{RequestsModel>Status}" 
+                                                inverted="true"
+                                                state="{= ${RequestsModel>Status} === 'Approved' ? 'Success' : (${RequestsModel>Status} === 'Rejected' ? 'Error' : 'Warning') }" />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </content>
+                    </Panel>
+
+                </VBox>
+        </content>
+    </Page>
+</mvc:View>

@@ -12,6 +12,12 @@ sap.ui.define([
     return Controller.extend("com.sap.attmodule.empatt.controller.EmployeeAttPage", {
         onInit() {
 
+            // calling this page router
+            var oRouter = this.getOwnerComponent().getRouter();
+            console.log("inside EmployeeAttPage");
+            oRouter.getRoute("RouteEmployeeAttPage");
+            
+
             var attendenceData = new JSONModel({
                calendarData:[],
                allRecords: []
@@ -59,6 +65,7 @@ sap.ui.define([
             var that = this;
             var oModel = this.getView().getModel("attendanceModel");
             var oDbConfig = CommonFunctions.DBdetails("DailyAttendance");
+            var sEmployeeId = "EMP001";
             var oTable = this.byId("timesheetTable");
 
             BusyIndicator.show(0);
@@ -73,8 +80,17 @@ sap.ui.define([
                  
                 success: function (oResponse) {
                     BusyIndicator.hide();
-                    var allAttData = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
-                    console.log("allAttData",allAttData);
+                    var allAttRawData = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
+                    console.log("allAttRawData",allAttRawData);
+
+                     // Filter strictly for the logged-in employee
+                    var allAttData = allAttRawData.filter(function(oItem){
+                        var sRecordEmpId = oItem.EmployeeID;
+                        return String(sRecordEmpId).trim() === String(sEmployeeId).trim();
+                    })
+                    console.log("inside _loadAttDataFromDB Filtered allAttData:", allAttData);
+
+
                     oModel.setProperty("/allRecords", allAttData);
                     // Highlight all dates with DB records on the calendar
                     var aCalendarHighlights = allAttData
@@ -93,6 +109,9 @@ sap.ui.define([
                     console.log("aCalendarHighlights.length",aCalendarHighlights.length,aCalendarHighlights);
                     oModel.setProperty("/calendarData", aCalendarHighlights);
                     oModel.refresh(true);
+
+                    
+
 
                 }.bind(this),
                 error: function (oError) {

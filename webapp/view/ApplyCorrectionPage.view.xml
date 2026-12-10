@@ -1,7 +1,112 @@
-<mvc:View controllerName="com.sap.attmodule.empatt.controller.Employee"
+<mvc:View controllerName="com.sap.attmodule.empatt.controller.ApplyCorrectionPage"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+     xmlns:l="sap.ui.layout">
     <Page id="correctionPage" showHeader="false">
+
+    <content>
+        
+        <!-- Main Card Container -->
+        <VBox class="correctionForm sapUiMediumPadding">
+
+            <HBox alignItems="Center" class="welcomeBanner sapUiSmallMargin">
+                 <core:Icon
+                    src="sap-icon://request"
+                    size="2.0rem"
+                    color="#0a6ed1"
+                    class="sapUiSmallMarginEnd" />
+                <VBox>
+                    <Title text="{i18n>headerText},"  level="H2" class="WelcomeTitle" />
+                    <Text text="{i18n>subHeaderText}" class="hrmsWelcomeSub" />
+                </VBox>     
+            </HBox>
+
+                <!-- Two-Column Form Section -->
+                <l:Grid defaultSpan="XL6 L6 M6 S12" hSpacing="2" vSpacing="1">
+                    
+                    <!-- Left Column -->
+                    <VBox>
+                        <!-- Attendance Date -->
+                        <Label text="Attendance Date" class="sapUiTinyMarginBottom" />
+                        <DatePicker
+                            value="{correctionFormModel>/attendanceDate}"
+                            displayFormat="dd MMM yyyy"
+                            valueFormat="yyyy-MM-dd"
+                            valueState="{correctionFormModel>/states/attendanceDate}"
+                            valueStateText="Please select an attendance date."
+                            width="100%"
+                            change=".onInputChange"
+                            class="sapUiSmallMarginBottom" />
+
+                        <!-- Correction Type -->
+                        <Label text="Correction Type" class="sapUiTinyMarginBottom" />
+                        <Select width="100%" class="sapUiSmallMarginBottom">
+                            <core:Item key="MISSED_IN" text="Missed Check-In" />
+                            <core:Item key="MISSED_OUT" text="Missed Check-Out" />
+                            <core:Item key="WRONG_TIME" text="Wrong Time" />
+                        </Select>
+
+                         <!-- Reason for Correction -->
+                        <Label text="Reason for Correction" class="sapUiTinyMarginBottom" />
+                        <TextArea
+                            value="{correctionFormModel>/reason}"
+                            valueState="{correctionFormModel>/states/reason}"
+                            valueStateText="Please enter a valid reason."
+                            rows="3"
+                            liveChange=".onInputChange"
+                            width="100%" />
+                    </VBox>
+
+                    <!-- Right Column -->
+                    <VBox>
+                        <!-- Corrected Check-In Time -->
+                        <Label text="Corrected Check-In Time" class="sapUiTinyMarginBottom" />
+                        <TimePicker
+                            value="{correctionFormModel>/correctedInTime}"
+                            valueFormat="hh:mm a"
+                            displayFormat="hh:mm a"
+                            valueState="{correctionFormModel>/states/checkInTime}"
+                            valueStateText="Please enter the corrected check-in time."
+                            width="100%"
+                            change=".onInputChange"
+                            class="sapUiSmallMarginBottom" />
+
+                        <!-- Corrected Check-Out Time -->
+                        <Label text="Corrected Check-Out Time" class="sapUiTinyMarginBottom" />
+                        <TimePicker
+                            value="{correctionFormModel>/correctedOutTime}"
+                            valueFormat="hh:mm a"
+                            displayFormat="hh:mm a"
+                            valueState="{correctionFormModel>/states/checkOutTime}"
+                            valueStateText="Please enter the corrected check-out time."
+                            width="100%"
+                            change=".onInputChange"
+                            class="sapUiSmallMarginBottom" />
+                    </VBox>
+
+                </l:Grid>
+                    
+                    <!-- Right: Action Buttons -->
+                    <HBox justifyContent="Start" alignItems="Start" class="sapUiSmallMargin">
+                        <Button
+                            text="Reset"
+                            type="Default"
+                            press=".onResetPress"
+                            class="sapUiSmallMarginEnd" />
+                        <Button
+                            text="Submit Correction"
+                            type="Emphasized"
+                            press=".onSubmitPress" />
+                    </HBox>
+
+            </VBox>
+        </content>
+   
+
+    
+    
+    
     
     </Page>
 </mvc:View>

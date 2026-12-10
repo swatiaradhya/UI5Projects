@@ -81,18 +81,64 @@
         "viewPath": "com.sap.attmodule.empatt.view"
       },
       "routes": [
-        {
-          "name": "RouteEmployee",
-          "pattern": ":?query:",
+         {
+          "name": "RouteEmployeeHome",
+          "pattern": "",
           "target": [
-            "TargetEmployee"
+           "TargetEmployee","TargetEmployeeHomePage"
+          ]
+        },
+        {
+          "name": "RouteEmployeeAttendance",
+          "pattern": "attendance",
+          "target": [
+            "TargetEmployee","TargetEmployeeAttPage"
+          ]
+        },
+        {
+          "name": "RouteApplyCorrection",
+          "pattern": "correction",
+          "target": [
+            "TargetEmployee","TargetApplyCorrectionPage"
+          ]
+        },
+        {
+          "name": "RouteMyRequests",
+          "pattern": "request",
+          "target": [
+            "TargetEmployee","TargetMyRequests"
           ]
         }
       ],
       "targets": {
         "TargetEmployee": {
-          "id": "Employee",
-          "name": "Employee"
+          "controlId": "app",
+          "viewName": "Employee",
+          "controlAggregation": "pages"
+        },
+        "TargetEmployeeHomePage": {
+          "viewName": "EmployeeHomePage",
+          "parent": "TargetEmployee",
+          "controlId": "SplitCont",
+          "controlAggregation": "detailPages"
+        },
+        "TargetEmployeeAttPage": {
+          "viewName": "EmployeeAttPage",
+          "parent": "TargetEmployee",
+            "controlId": "SplitCont",
+            "controlAggregation": "detailPages"
+        },
+        "TargetApplyCorrectionPage": {
+          "viewName": "ApplyCorrectionPage",
+          "parent": "TargetEmployee",
+            "controlId": "SplitCont",
+            "controlAggregation": "detailPages"
+        },
+        "TargetMyRequests": {
+         "viewName": "MyRequests",
+          "parent": "TargetEmployee",
+            "controlId": "SplitCont",
+            "controlAggregation": "detailPages"
         }
       }
     },

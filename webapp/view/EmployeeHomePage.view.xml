@@ -91,75 +91,121 @@
                             </HBox>
                         </VBox>
 
-                        <!-- Bottom Row: Summary & Calendar -->
-                        <HBox renderType="Bare" width="100%">
-                                    
-                            <!-- My Attendance Summary -->
-                            <Panel  width="62%" class="hrmsCard sapUiMediumMarginEnd">
-                                <headerToolbar>
-                                    <OverflowToolbar style="Clear">
-                                        <core:Icon src="sap-icon://calendar" color="#0a6ed1"/>
-                                        <Title text="{i18n>attSummary}" level="H4"/>
-                                    </OverflowToolbar>
-                                </headerToolbar>
-                                <content>
-                                    <HBox justifyContent="SpaceAround" class="sapUiSmallMarginTopBottom">
-                                        <VBox alignItems="Center" class="summaryBox">
-                                            <core:Icon src="sap-icon://accept" size="2rem" color="#2b7c2b"/>
-                                            <Title text="{DBdataModel>/presentDays}" level="H2" class="sapUiTinyMarginTop"/>
-                                            <Label text="{i18n>sumStatus1}"/>
-                                        </VBox>
-                                        <VBox alignItems="Center" class="summaryBox">
-                                            <core:Icon src="sap-icon://decline" size="2rem" color="#bb0000"/>
-                                            <Title text="{DBdataModel>/absentDays}" level="H2" class="sapUiTinyMarginTop"/>
-                                            <Label text="{i18n>sumStatus2}"/>
-                                        </VBox>
-                                        <VBox alignItems="Center" class="summaryBox">
-                                            <core:Icon src="sap-icon://lateness" size="2rem" color="#e76500"/>
-                                            <Title text="{DBdataModel>/halfDays}" level="H2" class="sapUiTinyMarginTop"/>
-                                            <Label text="{i18n>sumStatus3}"/>
-                                        </VBox>
-                                        <VBox alignItems="Center" class="summaryBox">
-                                            <core:Icon src="sap-icon://time-entry-request" size="2rem" color="#0a6ed1"/>
-                                            <Title text="{DBdataModel>/totalHours}" level="H2" class="sapUiTinyMarginTop"/>
-                                            <Label text="{i18n>sumStatus5}"/>
-                                        </VBox>
-                                    </HBox>
-                                </content>
-                            </Panel>
-                                
-                            <!-- Calendar Widget -->
-                            <Panel width="38%" class="hrmsCard">
-                                <content>
-                                    <unified:Calendar id="attendanceCalendar" width="100%" showWeekNumbers="false" months="1"/>
-                                  
-                                    <!-- Color Indicator / Legend -->
-                                    <HBox justifyContent="SpaceAround" alignItems="Center" class="calendarLegendBox sapUiSmallMarginTop">
-                                        <HBox alignItems="Center">
-                                            <core:Icon src="sap-icon://circle-task-2" color="#2e7d32" size="0.75rem" class="sapUiTinyMarginEnd" />
-                                            <Text text="{i18n>sumStatus1}" class="legendText" />
+                         <!-- 3. Bottom Row: Summary, Quick Actions & Calendar -->
+                        <HBox width="100%" justifyContent="SpaceBetween">
+                        
+                            <!-- Left Column (62%): Attendance Summary + Quick Actions -->
+                            <VBox width="62%" class="sapUiMediumMarginEnd" >
+                            
+                                <!-- My Attendance Summary -->
+                                <Panel  width="100%" class="hrmsCard sapUiSmallMarginBottom">
+                                    <headerToolbar>
+                                        <OverflowToolbar style="Clear">
+                                            <core:Icon src="sap-icon://calendar" color="#0a6ed1"/>
+                                            <Title text="{i18n>attSummary}" level="H4"/>
+                                        </OverflowToolbar>
+                                    </headerToolbar>
+                                    <content>
+                                        <HBox justifyContent="SpaceAround" class="sapUiSmallMarginTopBottom">
+                                            <VBox alignItems="Center" class="summaryBox">
+                                                <core:Icon src="sap-icon://accept" size="2rem" color="#2b7c2b"/>
+                                                <Title text="{DBdataModel>/presentDays}" level="H2" class="sapUiTinyMarginTop"/>
+                                                <Label text="{i18n>sumStatus1}"/>
+                                            </VBox>
+                                            <VBox alignItems="Center" class="summaryBox">
+                                                <core:Icon src="sap-icon://decline" size="2rem" color="#bb0000"/>
+                                                <Title text="{DBdataModel>/absentDays}" level="H2" class="sapUiTinyMarginTop"/>
+                                                <Label text="{i18n>sumStatus2}"/>
+                                            </VBox>
+                                            <VBox alignItems="Center" class="summaryBox">
+                                                <core:Icon src="sap-icon://lateness" size="2rem" color="#e76500"/>
+                                                <Title text="{DBdataModel>/halfDays}" level="H2" class="sapUiTinyMarginTop"/>
+                                                <Label text="{i18n>sumStatus3}"/>
+                                            </VBox>
+                                            <VBox alignItems="Center" class="summaryBox">
+                                                <core:Icon src="sap-icon://time-entry-request" size="2rem" color="#0a6ed1"/>
+                                                <Title text="{DBdataModel>/totalHours}" level="H2" class="sapUiTinyMarginTop"/>
+                                                <Label text="{i18n>sumStatus5}"/>
+                                            </VBox>
                                         </HBox>
-                                        <HBox alignItems="Center">
-                                            <core:Icon src="sap-icon://circle-task-2" color="#c62828" size="0.75rem" class="sapUiTinyMarginEnd" />
-                                            <Text text="{i18n>sumStatus2}" class="legendText" />
-                                        </HBox>
-                                        <HBox alignItems="Center">
-                                            <core:Icon src="sap-icon://circle-task-2" color="#ef6c00" size="0.75rem" class="sapUiTinyMarginEnd" />
-                                            <Text text="{i18n>sumStatus3}" class="legendText" />
-                                        </HBox>
-                                        <HBox alignItems="Center">
-                                            <core:Icon src="sap-icon://circle-task-2" color="#1565c0" size="0.75rem" class="sapUiTinyMarginEnd" />
-                                            <Text text="{i18n>sumStatus4}" class="legendText" />
-                                        </HBox>
-                                    </HBox>
+                                    </content>
+                                </Panel>
+                        
+                                <!-- Quick Actions -->
+                                <Panel width="100%" class="hrmsCard sapUiMediumMarginEnd">
+                                    <headerToolbar>
+                                        <OverflowToolbar style="Clear">
+                                            <core:Icon src="sap-icon://edit" color="#0a6ed1"/>
+                                            <Title text="{i18n>actions}" level="H4"/>
+                                        </OverflowToolbar>
+                                    </headerToolbar>
+                                    <content>
+                                        <HBox width="100%" justifyContent="SpaceBetween" class="sapUiSmallMarginTopBottom">
+                                            
+                                            <!-- Action 1: Attendance History -->
+                                            <HBox width="48.5%" alignItems="Center" justifyContent="SpaceBetween" class="actionBox sapUiSmallMarginEnd">
+                                                <HBox alignItems="Center">
+                                                    <core:Icon src="sap-icon://calendar" size="1.35rem" color="#0a6ed1" class="sapUiSmallMarginEnd"/>
+                                                    <VBox>
+                                                        <Title text="{i18n>actionsPart1}" level="H2"/>
+                                                        <Label text="View your daily records"/>
+                                                    </VBox>
+                                                </HBox>
+                                                <core:Icon src="sap-icon://slim-arrow-right" color="#0a6ed1" press=".onAttHistoryPress"/>
+                                            </HBox>
 
-                                </content>
-                            </Panel>
+                                            <!-- Action 2: Apply Correction -->
+                                            <HBox width="48.5%" alignItems="Center" justifyContent="SpaceBetween" class="actionBox">
+                                                <HBox alignItems="Center">
+                                                    <core:Icon src="sap-icon://edit" size="1.35rem" color="#0a6ed1" class="sapUiSmallMarginEnd"/>
+                                                    <VBox>
+                                                        <Title text="{i18n>actionsPart2}" level="H2"/>
+                                                        <Label text="Missed punch or wrong time"/>
+                                                    </VBox>
+                                                </HBox>
+                                                <core:Icon 
+                                                    src="sap-icon://slim-arrow-right" 
+                                                    color="#0a6ed1" 
+                                                    press=".onApplyCorrectionPress"/>
+                                            </HBox>
+
+                                        </HBox>
+                                    </content>
+                                </Panel>
+
+                            </VBox>
+         
+                            <!-- Calendar Widget -->
+                            <VBox width="38%" class="sapUiMediumMarginEnd">
+                                <Panel width="100%" class="hrmsCard">
+                                    <content>
+                                        <unified:Calendar id="attendanceCalendar" width="100%" showWeekNumbers="false" months="1"/>
+                                    
+                                        <!-- Color Indicator / Legend -->
+                                        <HBox justifyContent="SpaceAround" alignItems="Center" class="calendarLegendBox sapUiSmallMarginTop">
+                                            <HBox alignItems="Center">
+                                                <core:Icon src="sap-icon://circle-task-2" color="#2e7d32" size="0.75rem" class="sapUiTinyMarginEnd" />
+                                                <Text text="{i18n>sumStatus1}" class="legendText" />
+                                            </HBox>
+                                            <HBox alignItems="Center">
+                                                <core:Icon src="sap-icon://circle-task-2" color="#c62828" size="0.75rem" class="sapUiTinyMarginEnd" />
+                                                <Text text="{i18n>sumStatus2}" class="legendText" />
+                                            </HBox>
+                                            <HBox alignItems="Center">
+                                                <core:Icon src="sap-icon://circle-task-2" color="#ef6c00" size="0.75rem" class="sapUiTinyMarginEnd" />
+                                                <Text text="{i18n>sumStatus3}" class="legendText" />
+                                            </HBox>
+                                            <HBox alignItems="Center">
+                                                <core:Icon src="sap-icon://circle-task-2" color="#1565c0" size="0.75rem" class="sapUiTinyMarginEnd" />
+                                                <Text text="{i18n>sumStatus4}" class="legendText" />
+                                            </HBox>
+                                        </HBox>
+
+                                    </content>
+                                </Panel>
+                            </VBox>
 
                         </HBox>
-
-                   
-
                 </VBox>    
             </VBox>    
         </content>    

@@ -1,12 +1,12 @@
 <mvc:View controllerName="com.sap.attmodule.empatt.controller.Employee"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
-    xmlns:custom="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+    xmlns:core="sap.ui.core">
     <Page id="empPage" title="{i18n>title}" enableScrolling="false" class="TopHeader">
 
     	<SplitContainer
             id="SplitCont"
-            initialDetail="employeeHomeView"
+            mode="StretchCompressMode"
             initialMaster="empMaster">
 
              <masterPages>
@@ -15,22 +15,40 @@
                     showHeader="false" 
                     class="SidebarPage"
                     backgroundDesign= "List">
-                    <List itemPress=".onListItemPress" mode="SingleSelectMaster" class="SidebarList">
-                        <StandardListItem title="{i18n>sideBarmenu1}" icon="sap-icon://home" custom:to="employeeHomeView" type="Active"/>
-                        <StandardListItem title="{i18n>sideBarmenu2}" icon="sap-icon://calendar" custom:to="employeeAttendanceView" type="Active"/>
-                        <StandardListItem title="{i18n>sideBarmenu3}" icon="sap-icon://edit" custom:to="employeeCorrectionView" type="Active"/>
-                        <StandardListItem title="{i18n>sideBarmenu4}" icon="sap-icon://request" custom:to="employeeHomeView" type="Active"/>
+                    <List id="sidebarList" selectionChange=".onListItemPress" mode="SingleSelectMaster" class="SidebarList">
+                        <StandardListItem title="{i18n>sideBarmenu1}" icon="sap-icon://home" type="Active">
+                         <customData>
+                                <core:CustomData key="route" value="RouteEmployeeHome" />
+                        </customData>
+                        </StandardListItem>
+
+                        <StandardListItem title="{i18n>sideBarmenu2}" icon="sap-icon://calendar" type="Active">
+                         <customData>
+                                <core:CustomData key="route" value="RouteEmployeeAttendance" />
+                        </customData>
+                        </StandardListItem>
+                        <StandardListItem title="{i18n>sideBarmenu3}" icon="sap-icon://edit" type="Active">
+                         <customData>
+                                <core:CustomData key="route" value="RouteApplyCorrection" />
+                            </customData>
+                        </StandardListItem>
+                        <StandardListItem title="{i18n>sideBarmenu4}" icon="sap-icon://request" type="Active">
+                         <customData>
+                                <core:CustomData key="route" value="RouteMyRequests" />
+                            </customData>
+                        </StandardListItem>
                     </List>
                 </Page>
             </masterPages>
             
-            <detailPages >
+            <detailPages />
             
-                <mvc:XMLView id="employeeHomeView" viewName="com.sap.attmodule.empatt.view.EmployeeHomePage" />
+                <!-- using router for navigation to the views -->
+                <!-- <mvc:XMLView id="employeeHomeView" viewName="com.sap.attmodule.empatt.view.EmployeeHomePage" />
                 <mvc:XMLView id="employeeAttendanceView" viewName="com.sap.attmodule.empatt.view.EmployeeAttPage" /> 
                 <mvc:XMLView id="employeeCorrectionView" viewName="com.sap.attmodule.empatt.view.ApplyCorrectionPage" /> 
             
-            </detailPages>
+            </detailPages> -->
            
         </SplitContainer>
 
