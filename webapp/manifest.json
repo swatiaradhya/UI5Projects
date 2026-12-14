@@ -81,30 +81,38 @@
         "viewPath": "com.sap.attmodule.empatt.view"
       },
       "routes": [
+
+         {
+          "name": "RouteDefault",
+          "pattern": "",
+          "target": [
+            "TargetEmployee"
+          ]
+        },
          {
           "name": "RouteEmployeeHome",
-          "pattern": "",
+          "pattern": "home/{empId}",
           "target": [
            "TargetEmployee","TargetEmployeeHomePage"
           ]
         },
         {
           "name": "RouteEmployeeAttendance",
-          "pattern": "attendance",
+          "pattern": "attendance/{empId}",
           "target": [
             "TargetEmployee","TargetEmployeeAttPage"
           ]
         },
         {
           "name": "RouteApplyCorrection",
-          "pattern": "correction",
+          "pattern": "correction/{empId}",
           "target": [
             "TargetEmployee","TargetApplyCorrectionPage"
           ]
         },
         {
           "name": "RouteMyRequests",
-          "pattern": "request",
+          "pattern": "request/{empId}",
           "target": [
             "TargetEmployee","TargetMyRequests"
           ]

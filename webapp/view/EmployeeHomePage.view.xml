@@ -15,7 +15,7 @@
                         <HBox alignItems="Center" class="bannerProfileBox sapUiSmallMarginBottom">
                             <Avatar src="sap-icon://person-placeholder" displaySize="M" class="sapUiMediumMarginEnd" />
                             <VBox>
-                                <Title text="{i18n>welcomeBar}," level="H2" class="WelcomeTitle" />
+                                <Title text="{i18n>welcomeBar},{DBdataModel>/EmployeeName}" level="H2" class="WelcomeTitle" />
                                 <Text text="{i18n>welcomeBarText} • {DBdataModel>/calendarMonth}" class="hrmsWelcomeSub" />
                             </VBox>
                         </HBox>

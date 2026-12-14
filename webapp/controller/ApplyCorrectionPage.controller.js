@@ -11,14 +11,38 @@ sap.ui.define([
     return Controller.extend("com.sap.attmodule.empatt.controller.ApplyCorrectionPage", {
         onInit() {
 
+            this.employeeID = null;
              // calling this page router
             var oRouter = this.getOwnerComponent().getRouter();
-            oRouter.getRoute("RouteApplyCorrectionPage");
+            oRouter.getRoute("RouteApplyCorrection").attachPatternMatched(this._onRouteMatched, this);
 
             var correctionData = new JSONModel(this._getInitialCorrectionData());
             this.getView().setModel(correctionData,"correctionFormModel");
         
         },
+
+        _onRouteMatched: function (oEvent) {
+            // extractiong empId from the URL route parameter
+            var encodedData = oEvent.getParameter("arguments").empId;
+
+            var empId = encodedData;
+
+            if (encodedData) {
+                
+                var decoded = decodeURIComponent(encodedData);
+                console.log("ApplyCorrectionPage:Complete Employee Row:decoded");
+                if(decoded.startsWith("{")){
+                    var empData = JSON.parse(decoded);
+                    empId = empData.EmployeeID;
+
+                }
+            }
+            this.employeeID = empId;
+            console.log("ApplyCorrectionPage empId",empId);
+
+            this.onResetPress();
+        },
+
 
         _getInitialCorrectionData:function(){
             return{
@@ -81,7 +105,6 @@ sap.ui.define([
             return valid;
 
         },
-
        
         //Clears the red Error border as soon as the user enters 
         
@@ -123,7 +146,7 @@ sap.ui.define([
     
             var payload = {
                 "CustomerID":"CUS00000001",
-                "EmployeeID": "AC001", 
+                "EmployeeID": this.employeeID, 
                 "RequestType": "Attendance Correction", 
                 "PurposeIn": "Client Meeting", 
                 "PurposeOut": "Office Work", 

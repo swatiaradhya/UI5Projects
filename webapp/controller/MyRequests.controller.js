@@ -23,13 +23,41 @@ sap.ui.define([
             });
             this.getView().setModel(requestModel,"RequestsModel");
 
-            this._getEmpRequests();
+            // calling this page router
+            var oRouter = this.getOwnerComponent().getRouter();
+            console.log("inside RouteMyRequests");
+            oRouter.getRoute("RouteMyRequests").attachPatternMatched(this._onRouteMatched, this);
+
+            
         },
 
-        _getEmpRequests:function(){
+        _onRouteMatched: function (oEvent) {
+            // extractiong empId from the URL route parameter
+            var encodedData = oEvent.getParameter("arguments").empId;
+
+            var empId = encodedData;
+
+            if (encodedData) {
+                
+                var decoded = decodeURIComponent(encodedData);
+                console.log("MyRequests:Complete Employee Row:decoded");
+                if(decoded.startsWith("{")){
+                    var empData = JSON.parse(decoded);
+                    empId = empData.EmployeeID;
+
+                }
+            }
+
+             console.log("MyRequests: empId",empId);
+            // fetch database function
+            if (empId) {
+                this._getEmpRequests(empId);
+            }
+        },
+
+        _getEmpRequests:function(empId){
             var oModel = this.getView().getModel("RequestsModel");
 
-            var empId = "AC001";
             var oDbConfig = CommonFunctions.DBdetails("AttendanceRegulation");
             BusyIndicator.show(0);
            
@@ -41,6 +69,11 @@ sap.ui.define([
                 type: "GET",
                 contentType: "application/json",
                 dataType: "json",
+                data: {
+                    
+                        EmployeeID: empId
+                    
+                },
                  
                 success: function (oResponse) {
                     BusyIndicator.hide();
@@ -61,14 +94,14 @@ sap.ui.define([
                     allRequestsData.forEach(function(item){
 
                         if(item.Status === "Pending"){
-                            pendingCount = 1;
+                            pendingCount = pendingCount+1;
                             console.log("inside pendingCount",pendingCount)
                         }
                          else if(item.Status === "Approved"){
-                            approvedCount = 1;
+                            approvedCount = approvedCount+1;
                         }
                          else if(item.Status === "Rejected"){
-                            rejectCount = 1;
+                            rejectCount = rejectCount+1;
                         }
                     });
                         

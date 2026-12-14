@@ -1,13 +1,24 @@
 sap.ui.define([
-    "sap/ui/core/mvc/Controller"
-], (Controller) => {
+    "sap/ui/core/mvc/Controller",
+    "com/sap/attmodule/empatt/controller/CommonFunctions.controller",
+    "sap/m/MessageBox",
+    "sap/ui/core/BusyIndicator"
+
+], (Controller,CommonFunctions,MessageBox,BusyIndicator) => {
     "use strict";
 
     return Controller.extend("com.sap.attmodule.empatt.controller.Employee", {
         onInit() {
             console.log("inside");
+
+            this._employeeID = null; //storing id into controller instance
+
             var oRouter = this.getOwnerComponent().getRouter();
             oRouter.attachRouteMatched(this._onRouteMatched, this);
+
+            
+
+            this._getEmpDetailsFromDB();
         },
 
         //Navigating using router when a split container sidebar is clicked
@@ -15,18 +26,26 @@ sap.ui.define([
             const oItem = oEvent.getParameter("listItem");
             const routeName = oItem.data("route");
             console.log("Clicked item:", oItem.getTitle(), "| routeName:", routeName);
-            if(routeName){
-                this.getOwnerComponent().getRouter().navTo(routeName);
+            if(routeName && this._employeeID){
+                this.getOwnerComponent().getRouter().navTo(routeName, {empId:this._employeeID});
             }         
         },
 
         //opens the matching sidebar item whenever the URL route changes
         _onRouteMatched: function (oEvent) {
             var sRouteName = oEvent.getParameter("name");
+            var oArgs = oEvent.getParameter("arguments") || {};
+            console.log(" Employee page:sRouteName",sRouteName);
+
+            if(oArgs.empId){
+                this._employeeID = oArgs.empId;
+            }
+
             var oList = this.byId("sidebarList");
 
             if (oList) {
                 oList.getItems().forEach(function (oItem) {
+                    console.log(" Employee page:oItem.data(route)",oItem.data("route"));
                     if (oItem.data("route") === sRouteName) {
                         oList.setSelectedItem(oItem, true);
                     }
@@ -35,68 +54,49 @@ sap.ui.define([
 
         },
 
-        _getEmpDetailsFromDB:function(){
+        _getEmpDetailsFromDB:async function(){
 
+            var oDbConfig = CommonFunctions.DBdetails("EmployeeDetails");
+            try {
+                BusyIndicator.show(0);
             // GET AJAX call to employee deatils table
-            jQuery.ajax({
+            var oResponse = await jQuery.ajax({
                 url: oDbConfig.url,
                 headers: oDbConfig.headers,
                 type: "GET",
                 contentType: "application/json",
                 dataType: "json",
-                 
-                success: function (oResponse) {
-                    BusyIndicator.hide();
-                    var allRawRequests = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
-                    console.log("allRawRequests",allRawRequests);
+            });         
+                    var allEmpData = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
+                    console.log("_getEmpDetailsFromDB allEmpData",allEmpData);
 
-                     // Filter strictly for the logged-in employee
-                    var allRequestsData = allRawRequests.filter(function(oItem){
-                        var sRecordEmpId = oItem.EmployeeID;
-                        return String(sRecordEmpId).trim() === String(empId).trim();
-                    })
-                    console.log("inside _getEmpRequests Filtered allRequestsData:", allRequestsData);
+                    // getting the first item from list array
+                    if(allEmpData.length > 0){
+                        var firstData = allEmpData[0]
+                    
+                    //this._employeeID = firstData;
+                    //console.log("this._employeeID",this._employeeID);
+                    console.log("inside _getEmpDetailsFromDB success firstData:", firstData);
 
-                    var pendingCount=0;
-                    var approvedCount=0;
-                    var rejectCount=0;
-
-                    allRequestsData.forEach(function(item){
-
-                        if(item.Status === "Pending"){
-                            pendingCount = 1;
-                            console.log("inside pendingCount",pendingCount)
-                        }
-                         else if(item.Status === "Approved"){
-                            approvedCount = 1;
-                        }
-                         else if(item.Status === "Rejected"){
-                            rejectCount = 1;
-                        }
-                    });
-                        
-                    var totalRequests = allRequestsData.length;
-                    console.log("pendingCount",pendingCount,approvedCount,rejectCount);
-                    console.log("totalRequests",totalRequests);
-
-                    //update model
-                    oModel.setProperty("/requestedDataList",allRequestsData)
-                    oModel.setProperty("/requestStatus",{
-                        total:totalRequests,
-                        pending:pendingCount,
-                        approved:approvedCount,
-                        rejected:rejectCount
-                    });
-                
-
-
-                }.bind(this),
-                error: function (oError) {
+                    // Serialize and encode the complete first row object for URL safety
+                    this._employeeID = encodeURIComponent(JSON.stringify(firstData));
+                     // Automatically open EmployeeHomePage once empId is received
+                    var oRouter = this.getOwnerComponent().getRouter();
+                    if (this._employeeID && !oRouter.getHashChanger().getHash()) {
+                        oRouter.navTo("RouteEmployeeHome", {
+                            empId: this._employeeID
+                        }, true);
+                    }
+                }else{
+                    sap.m.MessageBox.error("EmployeeDetails table is empty");
+                }
+                }catch(oError)
+                 {
                     console.error("GET failed:", oError);
-                    BusyIndicator.hide();
                     sap.m.MessageBox.error("Failed to get the data. Status: " + oError.status);
-                }.bind(this)
-            });
+                }finally{
+                    BusyIndicator.hide();
+                }
             
         }
 

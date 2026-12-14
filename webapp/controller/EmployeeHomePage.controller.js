@@ -18,7 +18,7 @@ sap.ui.define([
     
             var oDBdata = {
                 "AttendanceID": "", 
-                "EmployeeID": "EMP001", 
+                "EmployeeID": "", 
                 "AttendanceDate": "", 
                 "PunchDateTime": "", 
                 "PunchType": "", 
@@ -29,6 +29,8 @@ sap.ui.define([
                 "DeviceID": "DEVICE-A1B2C3", 
                 "VerificationStatus": "", 
                 "FaceVerified": false,
+                "EmployeeName":"",
+                "JoiningDate":"",
 
                 "CurrentStatus" : "Not Checked In",
                 punchCheckIndateTime:"",
@@ -57,47 +59,83 @@ sap.ui.define([
                 storedBase64: "" //employee stored Base64 photo
             };
 
+            //creating model
+            this.getView().setModel( new JSONModel(oDBdata),"DBdataModel");
+            this._getShiftId();
+
+            
+             // calling this page router
+            var oRouter = this.getOwnerComponent().getRouter();
+            console.log("inside EmployeeHomePage");
+            oRouter.getRoute("RouteEmployeeHome").attachPatternMatched(this._onRouteMatched, this);
+
             // Lock to the current month
             const oNow = new Date();
             this.lockCalendarToMonth(oNow.getFullYear(), oNow.getMonth());
 
-            this.getView().setModel( new JSONModel(oDBdata),"DBdataModel");
-            this._getShiftId();
-
+           
+            // selfie validation parameters
             this._oMediaStream = null;
             this._oCachedStoredDescriptor = null;
-
             this._loadFaceApiModels();
 
-            //getting perticular employee row
-            this._getEmployeeData();
-
-            this._loadEmpDataFromDB();
-
+            // getting current month to load the calendar
             var oToday = new Date(); //"2026-11-18"
             var monthFormat =DateFormat.getDateInstance({ pattern: "MMMM" })
             var monthName = monthFormat.format(oToday);
             console.log("monthName",monthName);
+
             var todaysMonth = monthName + " " + oToday.getFullYear()
             var oModel = this.getView().getModel("DBdataModel");
             oModel.setProperty("/calendarMonth", todaysMonth);
             
         },
 
+         _onRouteMatched: function (oEvent) {
+            var oModel = this.getView().getModel("DBdataModel");
+            // extractiong empId from the URL route parameter
+            var encodedData = oEvent.getParameter("arguments").empId;
+            var empId = encodedData;
+
+            if (encodedData) {
+                
+                var decoded = decodeURIComponent(encodedData);
+                console.log("Complete Employee Row:decoded",decoded);
+                if(decoded.startsWith("{")){
+                    var empData = JSON.parse(decoded);
+                    empId = empData.EmployeeID;
+                    oModel.setProperty("/EmployeeName",empData.EmployeeName);
+                    oModel.setProperty("/JoiningDate",empData.JoiningDate);
+                    console.log("JoiningDate:",empData.JoiningDate);
+
+                }
+           // var oEmpRow = JSON.parse(decodeURIComponent(encodedData));
+           
+            console.log("Employee ID:", empId);
+            oModel.setProperty("/EmployeeID",empId);
+            
+            this._loadEmpDataFromDB(empId);
+
+            }
+        },
+
+
         onAttHistoryPress:function(){
             console.log("inside onAttHistoryPress");
-            this.getOwnerComponent().getRouter().navTo("RouteEmployeeAttendance");
+            var oModel = this.getView().getModel("DBdataModel");
+            var employeeID = oModel.getProperty("/EmployeeID");
+            console.log("employeeID",employeeID);
+            this.getOwnerComponent().getRouter().navTo("RouteEmployeeAttendance",{empId:employeeID});
         },
 
         onApplyCorrectionPress:function(){
-            this.getOwnerComponent().getRouter().navTo("RouteApplyCorrection");
+            console.log("inside onApplyCorrectionPress");
+            var oModel = this.getView().getModel("DBdataModel");
+            var employeeID = oModel.getProperty("/EmployeeID");
+            console.log("employeeID",employeeID);
+            this.getOwnerComponent().getRouter().navTo("RouteApplyCorrection",{empId:employeeID});
         },
-        
-        _getEmployeeData:function(){
-
-
-        },
-
+       
         // calculating attendance summary for onemonth
         loadMonthAttendance: function (iYear, iMonth) {
             var oModel = this.getView().getModel("DBdataModel");
@@ -105,16 +143,30 @@ sap.ui.define([
             console.log("inside loadMonthAttendance sEmployeeId",sEmployeeId);
             // calculate first day (00:00:00) and last day (23:59:59) of the month
             // javascript Date months are 0-indexed (0 = Jan, 10 = Nov)
+            //get joining date and compare with current year month & date
+            var joiningDate = oModel.getProperty("/JoiningDate");
+            var splitDate = joiningDate.split("T")[0].split("-");
+            console.log("loadMonthAttendance:splitDate",splitDate);
+            //converting into local time format
+            var oJoiningDate = new Date(Date.UTC(Number(splitDate[0]), Number(splitDate[1])-1, Number(splitDate[2]), 0, 0, 0, 0));
+            console.log("oJoiningDate",oJoiningDate);
+
             var oStartDate =  new Date(Date.UTC(iYear, iMonth - 1, 1, 0, 0, 0, 0));
             var oEndDate = new Date(Date.UTC(iYear, iMonth, 0, 23, 59, 59, 999));
-            console.log("oStartDate",oStartDate);
-            console.log("oEndDate",oEndDate);
+            console.log(" inside loadMonthAttendance oStartDate",oStartDate);
+            console.log("inside loadMonthAttendance oEndDate",oEndDate);
+
+            //compare joining date with current months starting date
+            if(oJoiningDate > oStartDate){
+                console.log("start from joining date");
+                oStartDate = oJoiningDate;
+            }
 
             var sStart = oStartDate.toISOString(); // "2026-12-01T00:00:00.000Z"
             var sEnd = oEndDate.toISOString();     // "2026-12-31T23:59:59.999Z"
 
             var oDbConfig = CommonFunctions.DBdetails("DailyAttendance");
-            console.log("oDbConfig",oDbConfig);
+            //console.log("oDbConfig",oDbConfig);
 
             jQuery.ajax({
                
@@ -122,25 +174,30 @@ sap.ui.define([
                 headers: oDbConfig.headers,
                 type: "GET",
                 contentType: "application/json",
+                data: {
+                    
+                        EmployeeID: sEmployeeId
+                    
+                },
                 success: function (oResponse) {
                     var aRawMonthlyPunches = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
                     console.log("Monthly Attendance Records:", aRawMonthlyPunches);
 
                     // Filter strictly for the logged-in employee
-                    var aMonthlyPunches = aRawMonthlyPunches.filter(function(oItem){
-                        var sRecordEmpId = oItem.EmployeeID;
-                        return String(sRecordEmpId).trim() === String(sEmployeeId).trim();
-                    })
-                    console.log("inside loadMonthAttendance Filtered aMonthlyPunches:", aMonthlyPunches);
+                    // var aMonthlyPunches = aRawMonthlyPunches.filter(function(oItem){
+                    //     var sRecordEmpId = oItem.EmployeeID;
+                    //     return String(sRecordEmpId).trim() === String(sEmployeeId).trim();
+                    // })
+                    // console.log("inside loadMonthAttendance Filtered aMonthlyPunches:", aMonthlyPunches);
                    
                      // Filter records matching the selected month
-                    var aFilteredRows = aMonthlyPunches.filter(function (oRow) {
+                    var aFilteredRows = aRawMonthlyPunches.filter(function (oRow) {
                         return oRow.Date && oRow.Date >= sStart && oRow.Date <= sEnd;
                     });
 
                     console.log("Filtered Monthly Rows:", aFilteredRows);
                     var aHolidays = ["2026-12-25"];      
-                    this._calculateAttendanceSummary(iYear, iMonth,aFilteredRows,aHolidays);
+                    this._calculateAttendanceSummary(iYear, iMonth,aFilteredRows,aHolidays,oJoiningDate);
 
                 }.bind(this),
                 error: function (oError) {
@@ -150,16 +207,16 @@ sap.ui.define([
         },
 
         // getting DB values using GET AJAX call
-        _loadEmpDataFromDB:function(){
+        _loadEmpDataFromDB:function(empId){
         
             var oModel = this.getView().getModel("DBdataModel");
-            console.log("_loadEmpDataFromDB",oModel.getProperty("/buttonText"));
+            //console.log("_loadEmpDataFromDB",oModel.getProperty("/buttonText"));
 
-            var sEmployeeId = oModel.getProperty("/EmployeeID");
+            var sEmployeeId = empId; //oModel.getProperty("/EmployeeID");
             console.log("inside _loadEmpDataFromDB sEmployeeId",sEmployeeId);
 
             var oDbConfig = CommonFunctions.DBdetails("RawAttendance");
-            console.log("_loadEmpDataFromDB oDbConfig",oDbConfig);
+            //console.log("_loadEmpDataFromDB oDbConfig",oDbConfig);
             // 2. Executing the GET AJAX call
             jQuery.ajax({
 
@@ -168,6 +225,9 @@ sap.ui.define([
                 type: "GET",
                 contentType: "application/json",
                 dataType: "json",
+                data: {
+                        EmployeeID: sEmployeeId     
+                },
                  
                 success: function (oResponse) {
 
@@ -178,17 +238,17 @@ sap.ui.define([
                     console.log("rawData",rawData);
 
                     // Filter strictly for the logged-in employee
-                    var aAllPunches = rawData.filter(function(oItem){
-                        var sRecordEmpId = oItem.EmployeeID;
-                        return String(sRecordEmpId).trim() === String(sEmployeeId).trim();
-                    })
-                    console.log("Filtered aAllPunches:", aAllPunches);
+                    // var aAllPunches = rawData.filter(function(oItem){
+                    //     var sRecordEmpId = oItem.EmployeeID;
+                    //     return String(sRecordEmpId).trim() === String(sEmployeeId).trim();
+                    // })
+                    //console.log("Filtered rawData:", rawData);
                     var oNow = new Date(); //"2026-11-18"
                     var todayDate = String(oNow.getFullYear())+"-"+String(oNow.getMonth()+1).padStart(2, "0")+"-"+String(oNow.getDate()).padStart(2, "0");
                     console.log("todayDate",todayDate);
 
                     // Filter only todays punches
-                    var aTodayPunches = aAllPunches.filter(function (oItem) {
+                    var aTodayPunches = rawData.filter(function (oItem) {
                         
                         //console.log("oItem",oItem.AttendanceDate);
                         if (!oItem.AttendanceDate) {
@@ -269,7 +329,7 @@ sap.ui.define([
         },
 
         // calculate emp one month attendance summary
-        _calculateAttendanceSummary:function(iYear,iMonth,monthlyRows,aDeclaredHolidays){
+        _calculateAttendanceSummary:function(iYear,iMonth,monthlyRows,aDeclaredHolidays,joiningDate){
             var oModel = this.getView().getModel("DBdataModel");
             var presentDays = 0;
             var halfDays = 0;
@@ -281,9 +341,11 @@ sap.ui.define([
             }
 
             var oAttendedDatesMap = {};
+            var holidayTimeMap = {};
+            var that = this;
             monthlyRows.forEach(function (oRows){ 
                 var splitDate = (oRows.Date).split("T")[0];
-                console.log("splitDate",splitDate);
+                //console.log("splitDate",splitDate);
                 console.log("oRows.PunchIn",oRows.PunchIn,oRows.PunchOut);
                 if((oRows.PunchIn) && (oRows.PunchOut)){
                     var oin = new Date(splitDate+"T"+oRows.PunchIn);
@@ -297,19 +359,25 @@ sap.ui.define([
                     console.log("_calculateAttendanceSummary oin",oin);
                     console.log("_calculateAttendanceSummary oOut",oOut);
 
+                    //Striping seconds and milliseconds so only hours and minutes are compared
+                    oin.setSeconds(0, 0);
+                    oOut.setSeconds(0, 0);
                     var workedHours = (oOut-oin) / (1000*60*60);
+                    
                     console.log("_calculateAttendanceSummary workedHours",workedHours);
-
+                    var displayTime  = that._formatToolTipTime(workedHours);
+                    console.log("displayTime",displayTime);
 
                     if (workedHours >= 8){
                         presentDays++;
                         oAttendedDatesMap[sDateKey] = "Present";
 
+                        
                         if (oCalendar) {
                             oCalendar.addSpecialDate(new DateTypeRange({
                                 startDate: oin,
                                 type: CalendarDayType.Type08, // Green
-                                tooltip: "Present (" + workedHours.toFixed(1) + " hrs)"
+                                tooltip: "Present (" + displayTime + ")"
                             }));
                         }
 
@@ -324,9 +392,12 @@ sap.ui.define([
                             oCalendar.addSpecialDate(new DateTypeRange({
                                 startDate: oin,
                                 type: CalendarDayType.Type02, // Orange
-                                tooltip: "Half Day (" + workedHours.toFixed(1) + " hrs)"
+                                tooltip: "Half Day (" + displayTime + ")"
                             }));
                         }
+                    }else{
+                        console.log("inside the work hour which is not full day,half day but employee logged in and logged out");
+                        holidayTimeMap[sDateKey] = workedHours;
                     }
 
                     if (workedHours > 0){
@@ -349,7 +420,7 @@ sap.ui.define([
             
             console.log("_calculateAttendanceSummary totaWorkedHours",totaWorkedHours);
             console.log("_calculateAttendanceSummary presentDays",presentDays);
-            console.log("_calculateAttendanceSummary totaWorkedHours",halfDays,sFormattedHours);
+            console.log("_calculateAttendanceSummary halfDays",halfDays);
 
             // 2. Include TODAY as Present if currently "Checked In" (not yet saved to DB)
             var oNow = new Date();
@@ -379,6 +450,15 @@ sap.ui.define([
             var iTargetMonth = iMonth || (oNow.getMonth() + 1); // 1-indexed (12 = Dec)
             var aHolidays = aDeclaredHolidays || []; // Array of "YYYY-MM-DD" strings
 
+            var firstDay = 1;
+            var monthStart = new Date(iTargetYear, iTargetMonth - 1, 1);
+            var monthEnd = new Date(iTargetYear, iTargetMonth, 0);
+            if(joiningDate > monthEnd){
+                //employee had not joined yet,skip loop
+                firstDay = 32;
+            }else if(joiningDate > monthStart){
+                firstDay = joiningDate.getDate();
+            }
             var bIsCurrentMonth = (iTargetYear === oNow.getFullYear() && iTargetMonth === (oNow.getMonth() + 1));
             var iLastDay = bIsCurrentMonth
                 ? oNow.getDate()
@@ -398,8 +478,9 @@ sap.ui.define([
                     }));
                 });            
             }
-
-            for (var d = 1; d <= iLastDay; d++) {
+            
+            for (var d = firstDay; d <= iLastDay; d++) {
+                var toolTipValue = "Absent";
                 var oCurrentDate = new Date(iTargetYear, iTargetMonth - 1, d);
                 var iDayOfWeek = oCurrentDate.getDay(); // 0 = Sun, 6 = Sat
 
@@ -409,25 +490,41 @@ sap.ui.define([
 
                 var bIsWeekend = (iDayOfWeek === 0 || iDayOfWeek === 6);
                 var bIsHoliday = aHolidays.indexOf(sDateStr) !== -1;
-                console.log("bIsHoliday",bIsHoliday);
-                console.log("aHolidays",aHolidays);
-                console.log("sDateStr",sDateStr);
+                //console.log("bIsHoliday",bIsHoliday);
+                console.log("oCurrentDate",oCurrentDate);
+                console.log("holidayTimeMap[sDateStr]",holidayTimeMap[sDateStr]);
 
                 if (!bIsWeekend && !bIsHoliday && !oAttendedDatesMap[sDateStr]) {
                     // Missing row on a working day -> Count and highlight as Absent
                     absentDays++;
+
+                    //checking if current date worked hours is not NAN 
+                    if (typeof holidayTimeMap[sDateStr] === "number" && !Number.isNaN(holidayTimeMap[sDateStr])){
+                        const hours = Math.floor(holidayTimeMap[sDateStr]);
+                        const minutes = Math.round((holidayTimeMap[sDateStr] - hours) * 60);
+                        console.log("hours for absent",hours,"minutes",minutes);
+                        var sFormattedAbsentHours = hours + " h " + minutes + " m";
+                        toolTipValue = "Absent (" + sFormattedAbsentHours + ")";
+                        }
+
                     if (oCalendar) {
                         oCalendar.addSpecialDate(new DateTypeRange({
                             startDate: oCurrentDate,
                             type: CalendarDayType.Type03, // Red
-                            tooltip: "Absent"
+                            tooltip: toolTipValue
                         }));
                     }
                 }
             }
 
 
-            var sFormattedHours = Math.round(totaWorkedHours) + " h";
+            console.log("totaWorkedHours",totaWorkedHours);
+            const hours = Math.floor(totaWorkedHours);
+            const minutes = Math.round((totaWorkedHours - hours) * 60);
+            console.log("hours",hours,"minutes",minutes);
+            var sFormattedHours = hours + " h " + minutes + " m";
+
+            console.log("sFormattedHours",sFormattedHours);
 
            
             oModel.setProperty("/presentDays", presentDays);
@@ -437,6 +534,15 @@ sap.ui.define([
             oModel.refresh(true);
 
 
+        },
+
+        _formatToolTipTime:function(WorkedHours){
+            const hours = Math.floor(WorkedHours);
+            const minutes = Math.round((WorkedHours - hours) * 60);
+            console.log("inside _formatToolTipTime",hours,"minutes",minutes);
+            var sFormattedAbsentHours = hours + " h " + minutes + " m";
+
+            return sFormattedAbsentHours;
         },
 
         _prepareStoredFaceDescriptor: async function (storedPhotoFromDB) {
@@ -819,7 +925,8 @@ sap.ui.define([
                 data: JSON.stringify({data:finalCheckOutPayload}),
                 success: function (oResponse) {
                     sap.m.MessageToast.show("Saved Punch Details successfully!");
-                    this._loadEmpDataFromDB();
+                    
+                    this._loadEmpDataFromDB(oModel.getProperty("/EmployeeID"));
                     this.onCloseDialog();
                 }.bind(this),
                 error: function (oError) {
@@ -885,7 +992,7 @@ sap.ui.define([
                     }
                     // updating the DBdataModel with the saved status
                     //this.updateUIafterPunch(sTime,);
-                    this._loadEmpDataFromDB();
+                    this._loadEmpDataFromDB(oModel.getProperty("/EmployeeID"));
                     this.onCloseDialog();
                 }.bind(this),
                 error: function (oError) {

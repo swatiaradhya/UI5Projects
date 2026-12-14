@@ -7,7 +7,7 @@ sap.ui.define([], () => {
         DBdetails:function(sTableName){
             
             return{
-                employeeId : "EMP001" ,
+                
                 url: "https://rest.kalpavrikshatechnologies.com/" + sTableName ,
                 headers:{
                     name:"$2a$12$LC.eHGIEwcbEWhpi9gEA.umh8Psgnlva2aGfFlZLuMtPFjrMDwSui",
