@@ -1,18 +1,22 @@
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "com/sap/attmodule/empatt/controller/CommonFunctions.controller",
+    "com/sap/attmodule/empatt/model/formatter",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/BusyIndicator",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     
-], (Controller,CommonFunctions,JSONModel,BusyIndicator,Filter,FilterOperator) => {
+], (Controller,CommonFunctions,formatter,JSONModel,BusyIndicator,Filter,FilterOperator) => {
     "use strict";
 
     return Controller.extend("com.sap.attmodule.empatt.controller.MyRequests", {
+        formatter: formatter,
+        
         onInit() {
 
             var requestModel = new JSONModel({
+                employeeID:"",
                 requestedDataList:[],
                 requestStatus:{
                     pending:0,
@@ -32,6 +36,8 @@ sap.ui.define([
         },
 
         _onRouteMatched: function (oEvent) {
+
+            var oModel = this.getView().getModel("RequestsModel");
             // extractiong empId from the URL route parameter
             var encodedData = oEvent.getParameter("arguments").empId;
 
@@ -49,17 +55,42 @@ sap.ui.define([
             }
 
              console.log("MyRequests: empId",empId);
+             oModel.setProperty("employeeID",empId);
             // fetch database function
             if (empId) {
                 this._getEmpRequests(empId);
             }
         },
 
-        _getEmpRequests:function(empId){
+        onDateFilterChange:function(oEvent){
+
+            var oModel = this.getView().getModel("RequestsModel");
+            const oDate = oEvent.getSource();
+            const startDate = oDate.getDateValue();
+            const endDate = oDate.getSecondDateValue();
+            console.log("inside onDateFilterChange:startDate",startDate,"endDate",endDate);
+
+            if (startDate && endDate){
+                const dateFormat = dateFormat.getDateInstance({ pattern: "yyyy-MM-dd"});
+                const sStart = dateFormat.format(startDate);
+                const sEnd = dateFormat.format(endDate);
+                this._getEmpRequests(oModel.getProperty("employeeID"),sStart,sEnd);
+            }else{
+                 // Reload unfiltered data when cleared
+                this._getEmpRequests(oModel.getProperty("employeeID"));
+            }
+        },
+
+        _getEmpRequests:function(empId,startDate,endDate){
             var oModel = this.getView().getModel("RequestsModel");
 
             var oDbConfig = CommonFunctions.DBdetails("AttendanceRegulation");
             BusyIndicator.show(0);
+
+            //add query if date range is selected
+            if(startDate && endDate){
+                //add query to url here
+            }
            
             // 2. Executing the GET AJAX call
             jQuery.ajax({
@@ -77,15 +108,8 @@ sap.ui.define([
                  
                 success: function (oResponse) {
                     BusyIndicator.hide();
-                    var allRawRequests = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
-                    console.log("allRawRequests",allRawRequests);
-
-                     // Filter strictly for the logged-in employee
-                    var allRequestsData = allRawRequests.filter(function(oItem){
-                        var sRecordEmpId = oItem.EmployeeID;
-                        return String(sRecordEmpId).trim() === String(empId).trim();
-                    })
-                    console.log("inside _getEmpRequests Filtered allRequestsData:", allRequestsData);
+                    var allRequestsData = oResponse.value || oResponse.data || (Array.isArray(oResponse) ? oResponse : []);
+                    console.log("allRequestsData",allRequestsData);
 
                     var pendingCount=0;
                     var approvedCount=0;
@@ -112,7 +136,7 @@ sap.ui.define([
                     //update model
                     oModel.setProperty("/requestedDataList",allRequestsData)
                     oModel.setProperty("/requestStatus",{
-                        total:totalRequests,
+                        totalRequest:totalRequests,
                         pending:pendingCount,
                         approved:approvedCount,
                         rejected:rejectCount

@@ -25,10 +25,17 @@ sap.ui.define([
         onListItemPress: function (oEvent) {
             const oItem = oEvent.getParameter("listItem");
             const routeName = oItem.data("route");
+            //var oSplitCont = this.byId("SplitCont");
+
             console.log("Clicked item:", oItem.getTitle(), "| routeName:", routeName);
             if(routeName && this._employeeID){
                 this.getOwnerComponent().getRouter().navTo(routeName, {empId:this._employeeID});
             }         
+
+            // // 2. Auto-hide the sidebar drawer on tablet/phone after selecting a menu item
+            // if (!sap.ui.Device.system.desktop) {
+            //     oSplitCont.hideMaster();
+            // }
         },
 
         //opens the matching sidebar item whenever the URL route changes
@@ -52,6 +59,25 @@ sap.ui.define([
                 });
             }
 
+        },
+
+        onToggleSidebar: function () {
+            var oSplitCont = this.byId("SplitCont");
+            if (sap.ui.Device.system.phone) {
+                // On phones, SplitContainer switches between master and detail pages
+                if (oSplitCont.getCurrentMasterPage() === oSplitCont.getCurrentPage()) {
+                    oSplitCont.backDetail();
+                } else {
+                    oSplitCont.toMaster(this.createId("empMaster"));
+                }
+            } else {
+                // On tablets in ShowHideMode, show/hide the master drawer
+                if (oSplitCont.isMasterShown()) {
+                    oSplitCont.hideMaster();
+                } else {
+                    oSplitCont.showMaster();
+                }
+            }
         },
 
         _getEmpDetailsFromDB:async function(){

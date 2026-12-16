@@ -341,7 +341,7 @@ sap.ui.define([
             }
 
             var oAttendedDatesMap = {};
-            var holidayTimeMap = {};
+            var absentTimeMap = {};
             var that = this;
             monthlyRows.forEach(function (oRows){ 
                 var splitDate = (oRows.Date).split("T")[0];
@@ -397,7 +397,7 @@ sap.ui.define([
                         }
                     }else{
                         console.log("inside the work hour which is not full day,half day but employee logged in and logged out");
-                        holidayTimeMap[sDateKey] = workedHours;
+                        absentTimeMap[sDateKey] = workedHours;
                     }
 
                     if (workedHours > 0){
@@ -479,6 +479,10 @@ sap.ui.define([
                 });            
             }
             
+            var oNow = new Date();
+            var todayDate = oNow.toDateString();
+            
+            console.log("bfr for loop todayTime");
             for (var d = firstDay; d <= iLastDay; d++) {
                 var toolTipValue = "Absent";
                 var oCurrentDate = new Date(iTargetYear, iTargetMonth - 1, d);
@@ -488,20 +492,22 @@ sap.ui.define([
                     String(iTargetMonth).padStart(2, "0") + "-" +
                     String(d).padStart(2, "0");
 
+                console.log("oCurrentDate",oCurrentDate,"todayDate",todayDate);
+                var bIsToday = (oCurrentDate.toDateString() === todayDate);
                 var bIsWeekend = (iDayOfWeek === 0 || iDayOfWeek === 6);
                 var bIsHoliday = aHolidays.indexOf(sDateStr) !== -1;
                 //console.log("bIsHoliday",bIsHoliday);
                 console.log("oCurrentDate",oCurrentDate);
-                console.log("holidayTimeMap[sDateStr]",holidayTimeMap[sDateStr]);
-
-                if (!bIsWeekend && !bIsHoliday && !oAttendedDatesMap[sDateStr]) {
+                console.log("absentTimeMap[sDateStr]",absentTimeMap[sDateStr]);
+                console.log("bIsToday",bIsToday);
+               if (!bIsWeekend && !bIsHoliday && !oAttendedDatesMap[sDateStr] && !bIsToday || (bIsToday && absentTimeMap[sDateStr] !== undefined)) {
                     // Missing row on a working day -> Count and highlight as Absent
                     absentDays++;
 
                     //checking if current date worked hours is not NAN 
-                    if (typeof holidayTimeMap[sDateStr] === "number" && !Number.isNaN(holidayTimeMap[sDateStr])){
-                        const hours = Math.floor(holidayTimeMap[sDateStr]);
-                        const minutes = Math.round((holidayTimeMap[sDateStr] - hours) * 60);
+                    if (typeof absentTimeMap[sDateStr] === "number" && !Number.isNaN(absentTimeMap[sDateStr])){
+                        const hours = Math.floor(absentTimeMap[sDateStr]);
+                        const minutes = Math.round((absentTimeMap[sDateStr] - hours) * 60);
                         console.log("hours for absent",hours,"minutes",minutes);
                         var sFormattedAbsentHours = hours + " h " + minutes + " m";
                         toolTipValue = "Absent (" + sFormattedAbsentHours + ")";
@@ -796,8 +802,10 @@ sap.ui.define([
                         oModel.setProperty("/statusMessage", `Attendance Verified! (Score: ${fDistance.toFixed(3)})`);
                         this.stopCamera();
                     } else {
+                        sap.m.MessageBox.error("Face did not match (Score: ${fDistance.toFixed(3)}). Try again.`);" );
                         oModel.setProperty("/statusType", "Warning");
                         oModel.setProperty("/statusMessage", `Face did not match (Score: ${fDistance.toFixed(3)}). Try again.`);
+                   
                     }
 
                     oModel.setProperty("/photoBase64", sDataUrl);
@@ -1016,6 +1024,11 @@ sap.ui.define([
 
         lockCalendarToMonth: function (iYear, iMonth) {
             const oCalendar = this.byId("attendanceCalendar");
+
+            if (!oCalendar) {
+                console.warn("Calendar control not found in EmployeeHomePage view");
+                return;
+            }
 
             // First and last day of the target month
             const oFirstDay = new Date(iYear, iMonth, 1);

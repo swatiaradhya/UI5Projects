@@ -74,6 +74,7 @@
             <!-- Timesheet Data Table -->
             <Table
                 id="timesheetTable"
+                width="auto"
                 noDataText="No Data"
                 items="{timesheetModel>/records}"
                 class="sapUiSmallMargin">

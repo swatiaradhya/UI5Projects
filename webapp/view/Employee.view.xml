@@ -4,9 +4,26 @@
     xmlns:core="sap.ui.core">
     <Page id="empPage" title="{i18n>title}" enableScrolling="false" class="TopHeader">
 
+         <!-- Custom Header with Hamburger Menu Button for Phone/Tablet -->
+        <customHeader>
+            <Bar>
+                <contentLeft>
+                    <Button 
+                        id="btnMenuToggle"
+                        icon="sap-icon://menu2"
+                        tooltip="Toggle Menu"
+                        visible="{= !${device>/system/desktop} }"
+                        press=".onToggleSidebar" />
+                </contentLeft>
+                <contentMiddle>
+                    <Title text="{i18n>title}" />
+                </contentMiddle>
+            </Bar>
+        </customHeader>
+        
     	<SplitContainer
             id="SplitCont"
-            mode="StretchCompressMode"
+            mode="ShowHideMode"
             initialMaster="empMaster">
 
              <masterPages>

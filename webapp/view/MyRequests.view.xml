@@ -3,7 +3,8 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
-    displayBlock="true">
+    displayBlock="true"
+    xmlns:l="sap.ui.layout">
 
     <Page id="myRequestPage" showHeader="false">
 
@@ -25,37 +26,62 @@
                     </HBox>
 
                     <!-- 2. KPI Summary Cards -->
-                    <HBox width="100%" justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
-                        <VBox width="24%" alignItems="Center" class="summaryBox">
+                    <l:Grid
+                        defaultSpan="XL3 L3 M6 S12"
+                        hSpacing="1"
+                        vSpacing="1"
+                        class="sapUiSmallMarginBottom">
+
+                        <VBox alignItems="Center" class="summaryBox">
                             <core:Icon src="sap-icon://request" size="1.75rem" color="#0a6ed1" />
-                            <Title text="{RequestsModel>/requestStatus/total}" level="H2" class="sapUiTinyMarginTop" />
+                            <Title text="{RequestsModel>/requestStatus/totalRequest}" level="H2" class="sapUiTinyMarginTop" />
                             <Label text="Total Requests" />
                         </VBox>
-                        <VBox width="24%" alignItems="Center" class="summaryBox">
+                        <VBox alignItems="Center" class="summaryBox">
                             <core:Icon src="sap-icon://pending" size="1.75rem" color="#e76500" />
                             <Title text="{RequestsModel>/requestStatus/pending}" level="H2" class="sapUiTinyMarginTop" />
                             <Label text="Pending" />
                         </VBox>
-                        <VBox width="24%" alignItems="Center" class="summaryBox">
+                        <VBox alignItems="Center" class="summaryBox">
                             <core:Icon src="sap-icon://accept" size="1.75rem" color="#2b7c2b" />
                             <Title text="{RequestsModel>/requestStatus/approved}" level="H2" class="sapUiTinyMarginTop" />
                             <Label text="Approved" />
                         </VBox>
-                        <VBox width="24%" alignItems="Center" class="summaryBox">
+                        <VBox alignItems="Center" class="summaryBox">
                             <core:Icon src="sap-icon://decline" size="1.75rem" color="#bb0000" />
                             <Title text="{RequestsModel>/requestStatus/rejected}" level="H2" class="sapUiTinyMarginTop" />
                             <Label text="Rejected" />
                         </VBox>
-                    </HBox>
+                    </l:Grid>
+
+                   
 
                     <!-- 3. Requests Table Card -->
                     <Panel width="100%" class="hrmsCard">
                         <headerToolbar>
-                            <OverflowToolbar style="Clear">
+                            <OverflowToolbar style="Clear" height="auto">
                                 <core:Icon src="sap-icon://list" color="#0a6ed1" />
                                 <Title text="Request History" level="H4" />
                                 <ToolbarSpacer />
+
+                                 <!-- add filter bar-->
+
+                                    <DateRangeSelection
+                                        id="dateRangeFilter"
+                                        width="13rem"
+                                        displayFormat="yyyy-MM-dd"
+                                        placeholder="Filter by date..."
+                                        change=".onDateFilterChange">
+                                         <layoutData>
+                                            <OverflowToolbarLayoutData priority="Low" />
+                                        </layoutData>
+                                    </DateRangeSelection>
+
                                 <SegmentedButton selectedKey="ALL" selectionChange=".onFilterStatus">
+                                     <layoutData>
+                                        <OverflowToolbarLayoutData priority="High" />
+                                    </layoutData>    
+                                    
                                     <items>
                                         <SegmentedButtonItem text="All" key="ALL" />
                                         <SegmentedButtonItem text="Pending" key="Pending" />
@@ -70,23 +96,27 @@
                                 id="idRequestsTable" 
                                 items="{RequestsModel>/requestedDataList}" 
                                 growing="true" 
+                                width="auto"
                                 growingThreshold="10"
                                 noDataText="No attendance correction requests found.">
                                 <columns>
-                                    <Column ><Text text="Request ID" /></Column>
-                                    <Column ><Text text="Attendance Date" /></Column>
-                                    <Column ><Text text="Request Type" /></Column>
-                                    <Column ><Text text="Requested Time" /></Column>
-                                    <Column ><Text text="Reason" /></Column>
-                                    <Column ><Text text="Status" /></Column>
+                                    <Column width="auto"><Text text="Request ID" /></Column>
+                                    <Column width="auto"><Text text="Attendance Date" /></Column>
+                                    <Column width="auto" ><Text text="Request Type" /></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+                                        <Text text="Requested Time" /></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline"><Text text="Reason" /></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline"><Text text="Status" /></Column>
                                 </columns>
                                 <items>
                                     <ColumnListItem type="Active" press=".onRequestItemPress">
                                         <cells>
                                             <ObjectIdentifier title="{RequestsModel>RegulationID}" />
-                                            <Text text="{RequestsModel>AttendanceDate}" />
+                                            <Text text="{
+                                            path:'RequestsModel>AttendanceDate',
+                                            formatter:'.formatter.formatISOdate' }"/>
                                             <Text text="{RequestsModel>RequestType}" />
-                                            <Text text="{RequestsModel>requestedIn} - {RequestsModel>requestedOut}" />
+                                            <Text text="{RequestsModel>CreatedAt}" />
                                             <Text text="{RequestsModel>Reason}" maxLines="1" />
                                             <ObjectStatus 
                                                 text="{RequestsModel>Status}" 

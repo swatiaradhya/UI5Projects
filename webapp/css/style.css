@@ -59,7 +59,7 @@
     background: linear-gradient(135deg, #dcebfa 0%, #eef5fc 100%);
     padding: 16px 20px;
     border-radius: 10px;
-    flex-wrap: nowrap !important;
+    
 }
 
 .actionBox{
@@ -77,6 +77,21 @@
     border-color: #0a6ed1;
     box-shadow: 0 4px 12px rgba(10, 110, 209, 0.14);
     transform: translateY(-1px);
+}
+
+.equalHeightGrid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+}
+
+.equalHeightGrid > div {
+    display: flex !important;
+    float: none !important;
+}
+
+.equalHeightGrid .actionBox {
+    width: 100%;
+    height: 100%;
 }
 
 .summaryBox {
@@ -167,4 +182,55 @@ html[lang="hi"] .sapMTitle {
     background-color: #ffffff;
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+
+/* for responsive */
+/* Apply custom narrow sidebar ONLY on Desktop */
+@media (min-width: 1024px) {
+    .SidebarPage,
+    .sapMSplitContainerMaster {
+        width: 14rem !important;
+    }
+}
+
+/* Keep side-by-side layout strictly on Desktop */
+@media (min-width: 1024px) {
+    .welcomeBanner {
+        flex-wrap: nowrap !important;
+    }
+}
+
+@media (max-width: 599px) {
+    .welcomeBanner {
+        padding: 12px 14px;
+    }
+    .bannerShiftCard {
+        width: 100%;
+    }
+}
+
+@media (max-width: 767px) {
+    .bannerProfileBox {
+        flex-shrink: 1;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 599px) {
+    .WelcomeTitle {
+        font-size: 1.15rem !important;
+    }
+}
+
+@media (max-width: 599px) {
+    .attCardItem:first-child {
+        width: 100%;
+    }
+    .attCardItem:not(:first-child) {
+        width: 48%;
+    }
+    .attCardCta {
+        margin-top: 0.5rem;
+    }
 }
