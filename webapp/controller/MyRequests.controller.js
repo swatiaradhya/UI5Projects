@@ -6,8 +6,9 @@ sap.ui.define([
     "sap/ui/core/BusyIndicator",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
+    "sap/ui/core/format/DateFormat"
     
-], (Controller,CommonFunctions,formatter,JSONModel,BusyIndicator,Filter,FilterOperator) => {
+], (Controller,CommonFunctions,formatter,JSONModel,BusyIndicator,Filter,FilterOperator,DateFormat) => {
     "use strict";
 
     return Controller.extend("com.sap.attmodule.empatt.controller.MyRequests", {
@@ -55,7 +56,10 @@ sap.ui.define([
             }
 
              console.log("MyRequests: empId",empId);
-             oModel.setProperty("employeeID",empId);
+             oModel.setProperty("/employeeID",empId);
+
+             this.onClearDateRange();
+
             // fetch database function
             if (empId) {
                 this._getEmpRequests(empId);
@@ -71,26 +75,40 @@ sap.ui.define([
             console.log("inside onDateFilterChange:startDate",startDate,"endDate",endDate);
 
             if (startDate && endDate){
-                const dateFormat = dateFormat.getDateInstance({ pattern: "yyyy-MM-dd"});
+                const dateFormat = DateFormat.getDateInstance({ pattern: "yyyy-MM-dd"});
                 const sStart = dateFormat.format(startDate);
                 const sEnd = dateFormat.format(endDate);
-                this._getEmpRequests(oModel.getProperty("employeeID"),sStart,sEnd);
+                this._getEmpRequests(oModel.getProperty("/employeeID"),sStart,sEnd);
             }else{
                  // Reload unfiltered data when cleared
-                this._getEmpRequests(oModel.getProperty("employeeID"));
+                this._getEmpRequests(oModel.getProperty("/employeeID"));
             }
         },
 
+        onClearDateRange: function () {
+            var dateRangeID = this.byId("dateRangeFilter");
+            dateRangeID.setDateValue(null);
+            dateRangeID.setSecondDateValue(null);
+            dateRangeID.setValue(""); // Ensures the displayed text box is completely cleared
+
+            // Reload or reset your table data here
+            var oModel=this.getView().getModel("RequestsModel");
+            this._getEmpRequests(oModel.getProperty("/employeeID"));
+           
+        },
+
         _getEmpRequests:function(empId,startDate,endDate){
+
+            console.log("inside _getEmpRequests",startDate,endDate,empId);
             var oModel = this.getView().getModel("RequestsModel");
 
             var oDbConfig = CommonFunctions.DBdetails("AttendanceRegulation");
             BusyIndicator.show(0);
 
             //add query if date range is selected
-            if(startDate && endDate){
-                //add query to url here
-            }
+            // if(startDate && endDate){
+            //     //add query to url here
+            // }
            
             // 2. Executing the GET AJAX call
             jQuery.ajax({
@@ -102,8 +120,9 @@ sap.ui.define([
                 dataType: "json",
                 data: {
                     
-                        EmployeeID: empId
-                    
+                        EmployeeID: empId,
+                        StartDate: startDate,
+                        EndDate: endDate
                 },
                  
                 success: function (oResponse) {
@@ -116,7 +135,7 @@ sap.ui.define([
                     var rejectCount=0;
 
                     allRequestsData.forEach(function(item){
-
+                        console.log("item.Status",item.Status);
                         if(item.Status === "Pending"){
                             pendingCount = pendingCount+1;
                             console.log("inside pendingCount",pendingCount)

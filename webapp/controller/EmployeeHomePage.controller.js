@@ -999,7 +999,6 @@ sap.ui.define([
                         await this.sendDataOnComplete();
                     }
                     // updating the DBdataModel with the saved status
-                    //this.updateUIafterPunch(sTime,);
                     this._loadEmpDataFromDB(oModel.getProperty("/EmployeeID"));
                     this.onCloseDialog();
                 }.bind(this),
@@ -1012,16 +1011,7 @@ sap.ui.define([
             });
         },
 
-        updateUIafterPunch:function(time){
-            var oModel = this.getView().getModel("DBdataModel");
-             oModel.setProperty("/CurrentStatus","Checked In");
-             oModel.setProperty("/checkInTime",time);
-             //oModel.setProperty("/checkOutTime","Checked In");
-             oModel.setProperty("/buttonText","Check Out");
-             oModel.setProperty("/badgeText","Active");
-            
-        },
-
+        // locking the calendar to current  month
         lockCalendarToMonth: function (iYear, iMonth) {
             const oCalendar = this.byId("attendanceCalendar");
 

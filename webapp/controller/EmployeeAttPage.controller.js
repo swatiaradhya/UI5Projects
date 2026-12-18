@@ -20,7 +20,8 @@ sap.ui.define([
 
             var attendenceData = new JSONModel({
                calendarData:[],
-               allRecords: []
+               allRecords: [],
+               employeeId:""
             });
 
             this.getView().setModel(attendenceData,"attendanceModel");
@@ -63,6 +64,8 @@ sap.ui.define([
         },
 
          _onRouteMatched: function (oEvent) {
+
+            var oModel = this.getView().getModel("attendanceModel");
             // extractiong empId from the URL route parameter
             var encodedData = oEvent.getParameter("arguments").empId;
             var empId = encodedData;
@@ -78,7 +81,9 @@ sap.ui.define([
                 }
             
             console.log("Employee ID:", empId); 
-            this._loadAttDataFromDB(empId);
+            oModel.setProperty("/employeeId",empId);
+            this._setCurrentWeekCalendar();
+            //this._loadAttDataFromDB(empId);
             }
         },
 
@@ -110,14 +115,17 @@ sap.ui.define([
         },
 
         // getting DB values using GET AJAX call
-        _loadAttDataFromDB:function(sEmployeeId){
+        _loadAttDataFromDB:function(sEmployeeId,startDate,endDate){
         
-            console.log("inside _loadAttDataFromDB")
+            console.log("inside _loadAttDataFromDB",startDate,endDate)
             var that = this;
             var oModel = this.getView().getModel("attendanceModel");
             var oDbConfig = CommonFunctions.DBdetails("DailyAttendance");
             //var sEmployeeId = "EMP001";
             var oTable = this.byId("timesheetTable");
+            var oTimesheetModel = this.getView().getModel("timesheetModel");
+                    
+                    
 
             BusyIndicator.show(0);
             // 2. Executing the GET AJAX call
@@ -129,7 +137,9 @@ sap.ui.define([
                 contentType: "application/json",
                 dataType: "json",
                 data: {
-                        EmployeeID: sEmployeeId
+                        EmployeeID: sEmployeeId,
+                        StartDate: startDate,
+                        EndDate: endDate
                     
                 },
                  
@@ -157,8 +167,45 @@ sap.ui.define([
                     oModel.setProperty("/calendarData", aCalendarHighlights);
                     oModel.refresh(true);
 
+
+                   
+                   
+                    var aFilteredRows = allAttRawData
+                        // .filter(function (oItem) {
+                        //     if (!oItem.Date) {
+                        //         return false;
+                        //     }
+                        //     var sRecordYMD = oItem.Date.split("T")[0];
+                        //     return sRecordYMD >= startDate && sRecordYMD <= endDate;
+                        // })
+                        .map(function (oItem) {
+                            var splitDate = oItem.Date.split("T")[0];
+                            var oin = new Date(splitDate+"T"+oItem.PunchIn);
+                            var oOut = new Date(splitDate+"T"+oItem.PunchOut);
+            
+                            oin.setSeconds(0, 0);
+                            oOut.setSeconds(0, 0);
+                            var workedHours = (oOut-oin) / (1000*60*60);
+                            
+                            console.log("workedHours",workedHours);
+                            var displayTime  = that._formatToolTipTime(workedHours);
+                            console.log("displayTime",displayTime);
+
+                            return {
+                                Date: oItem.Date.split("T")[0],
+                                CheckIntime: oItem.PunchIn || "-",
+                                CheckOutTime: oItem.PunchOut || "-",
+                                HoursWorked: displayTime || "-",
+                                Status: oItem.Status || "Present"
+
+                            };
+                        });
+
+                    console.log("aFilteredRows",aFilteredRows);
+                    oTimesheetModel.setProperty("/records", aFilteredRows);
+
                     
-                    this._setCurrentWeekCalendar();
+                    //this._setCurrentWeekCalendar();
 
                 }.bind(this),
                 error: function (oError) {
@@ -209,44 +256,11 @@ sap.ui.define([
          // Filters allRecords where Date is between sStartYMD and sEndYMD (inclusive)
         _filterTableByDateRange: function (sStartYMD, sEndYMD) {
             console.log("_filterTableByDateRange sEndYMD");
-            var aAllRecords = this.getView().getModel("attendanceModel").getProperty("/allRecords") || [];
-            var oTimesheetModel = this.getView().getModel("timesheetModel");
-            var that = this;
+            var oModel = this.getView().getModel("attendanceModel");
+            var empId = oModel.getProperty("/employeeId");
+            console.log("inside _filterTableByDateRange:empId",empId);
+            this._loadAttDataFromDB(empId,sStartYMD, sEndYMD);
             
-            console.log("_filterTableByDateRange aAllRecords",aAllRecords);
-            var aFilteredRows = aAllRecords
-                .filter(function (oItem) {
-                    if (!oItem.Date) {
-                        return false;
-                    }
-                    var sRecordYMD = oItem.Date.split("T")[0];
-                    return sRecordYMD >= sStartYMD && sRecordYMD <= sEndYMD;
-                })
-                .map(function (oItem) {
-                    var splitDate = oItem.Date.split("T")[0];
-                    var oin = new Date(splitDate+"T"+oItem.PunchIn);
-                    var oOut = new Date(splitDate+"T"+oItem.PunchOut);
-    
-                    oin.setSeconds(0, 0);
-                    oOut.setSeconds(0, 0);
-                    var workedHours = (oOut-oin) / (1000*60*60);
-                    
-                    console.log("_filterTableByDateRange workedHours",workedHours);
-                    var displayTime  = that._formatToolTipTime(workedHours);
-                    console.log("displayTime",displayTime);
-
-                    return {
-                        Date: oItem.Date.split("T")[0],
-                        CheckIntime: oItem.PunchIn || "-",
-                        CheckOutTime: oItem.PunchOut || "-",
-                        HoursWorked: displayTime || "-",
-                        Status: oItem.Status || "Present"
-
-                    };
-                });
-
-            console.log("_filterTableByDateRange aFilteredRows",aFilteredRows);
-            oTimesheetModel.setProperty("/records", aFilteredRows);
         },
 
 

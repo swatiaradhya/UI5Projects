@@ -65,10 +65,11 @@
                                 <ToolbarSpacer />
 
                                  <!-- add filter bar-->
-
+                                <HBox alignItems="Center">
                                     <DateRangeSelection
                                         id="dateRangeFilter"
                                         width="13rem"
+                                        
                                         displayFormat="yyyy-MM-dd"
                                         placeholder="Filter by date..."
                                         change=".onDateFilterChange">
@@ -76,6 +77,16 @@
                                             <OverflowToolbarLayoutData priority="Low" />
                                         </layoutData>
                                     </DateRangeSelection>
+
+                                    <Button
+                                        id="clearDateBtn"
+                                        icon="sap-icon://decline"
+                                        tooltip="Clear Date Filter"
+                                        type="Transparent"
+                                        press=".onClearDateRange"
+                                        class="sapUiTinyMarginBegin" />
+
+                                </HBox>
 
                                 <SegmentedButton selectedKey="ALL" selectionChange=".onFilterStatus">
                                      <layoutData>
@@ -116,7 +127,11 @@
                                             path:'RequestsModel>AttendanceDate',
                                             formatter:'.formatter.formatISOdate' }"/>
                                             <Text text="{RequestsModel>RequestType}" />
-                                            <Text text="{RequestsModel>CreatedAt}" />
+
+                                            <Text text="{
+                                            path:'RequestsModel>CreatedAt',
+                                            formatter:'.formatter.formatDateTime'}"/>
+
                                             <Text text="{RequestsModel>Reason}" maxLines="1" />
                                             <ObjectStatus 
                                                 text="{RequestsModel>Status}" 
