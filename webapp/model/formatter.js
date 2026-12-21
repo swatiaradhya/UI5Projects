@@ -13,20 +13,23 @@ sap.ui.define([
             var oDate = new Date(rawDate);
            // var oUSLocale = new Locale("en-US");
             var oDateFormat = DateFormat.getDateInstance({
-                pattern:"MMM dd, yyyy"
-              
+                pattern:"MMM dd, yyyy",
+                UTC: true
             });
 
             return oDateFormat.format(oDate);
         },
 
         formatDateTime:function(rawDateTime){
+            console.log("formatter:rawDateTime",rawDateTime);
             if(!rawDateTime){
                 return;
             }
             var oDate = new Date(rawDateTime);
+            console.log("formatter:oDate",oDate);
             var oDateTimeFormat = DateFormat.getDateTimeInstance({
-                pattern:"dd MMM yyyy HH:mm:ss"
+                pattern:"dd MMM yyyy HH:mm:ss",
+                UTC: true
             });
 
             return oDateTimeFormat.format(oDate);

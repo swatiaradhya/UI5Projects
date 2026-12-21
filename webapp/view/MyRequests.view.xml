@@ -115,7 +115,7 @@
                                     <Column width="auto"><Text text="Attendance Date" /></Column>
                                     <Column width="auto" ><Text text="Request Type" /></Column>
                                     <Column minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
-                                        <Text text="Requested Time" /></Column>
+                                        <Text text="Requested DateTime" /></Column>
                                     <Column minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline"><Text text="Reason" /></Column>
                                     <Column minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline"><Text text="Status" /></Column>
                                 </columns>
